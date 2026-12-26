@@ -51,11 +51,11 @@ const Lotto = (() => {
   const BOTH = [400, 3700, 13900, 31470, 60486, 109770, 1e9];
   const common = (a, b) => { let k = 0; for (const n of a) if (b.includes(n)) k++; return k; };
   // 번호를 하나씩 바꿔 보며 조합끼리 겹침을 줄입니다. 고정·제외 번호와 조건은 지킵니다.
-  function widen(list, fixed, banned, ok, rnd) {
+  function widen(list, fixed, banned, ok, rnd, others = []) {
     const out = list.map(s => [...s]), free = ALL.filter(n => !banned.includes(n) && !fixed.includes(n));
-    if (out.length < 2 || fixed.length > 5) return out;
-    const cost = (s, i) => { let t = 0; for (let j = 0; j < out.length; j++) if (j !== i) t += BOTH[common(s, out[j])]; return t; };
-    for (let t = 0; t < 12000; t++) {
+    if (out.length + others.length < 2 || fixed.length > 5) return out;
+    const cost = (s, i) => { let t = 0; for (let j = 0; j < out.length; j++) if (j !== i) t += BOTH[common(s, out[j])]; for (const o of others) t += BOTH[common(s, o)]; return t; };
+    for (let t = 0, n = others.length ? 30000 : 12000; t < n; t++) {
       const i = Math.floor(rnd() * out.length), s = out[i], a = pick(s, rnd), b = pick(free, rnd);
       if (fixed.includes(a) || s.includes(b)) continue;
       const x = s.map(n => n === a ? b : n).sort((p, q) => p - q);
@@ -66,18 +66,20 @@ const Lotto = (() => {
   // 5등(3개 일치) 이상이 하나라도 나올 확률. 814만 가지 추첨 결과를 모두 셉니다.
   const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); }, WAYS = Array.from({length: 46}, (_, n) => [0, 1, 2, 3].map(k => C(n, k)));
   function chance(list) {
-    const m = Array(46).fill(0); list.forEach((s, i) => s.forEach(n => { m[n] |= 1 << i; }));
-    // a, b, c: 1개, 2개, 3개 이상 맞은 조합들
-    const go = (from, left, a, b, c) => {
-      if (c) return WAYS[46 - from][left];
-      let t = 0;
-      if (left === 1) { if (b) for (let n = from; n < 46; n++) if (b & m[n]) t++; return t; }
-      for (let n = from; n <= 46 - left; n++) t += go(n + 1, left - 1, a | m[n], b | (a & m[n]), b & m[n]);
+    // 조합마다 한 비트씩. 32개가 넘어도 되게 여러 칸에 나눠 담습니다
+    const W = Math.ceil(list.length / 32) || 1, m = Array.from({length: 46}, () => new Int32Array(W)); list.forEach((s, i) => s.forEach(n => { m[n][i >> 5] |= 1 << (i & 31); }));
+    const A = Array.from({length: 7}, () => new Int32Array(W)), B = Array.from({length: 7}, () => new Int32Array(W));
+    // a, b: 지금까지 1개, 2개 맞은 조합들. 3개째가 맞으면 남은 자리는 아무 번호나 됩니다
+    const go = (from, left, d) => {
+      const a = A[d], b = B[d]; let t = 0;
+      if (left === 1) { for (let n = from; n < 46; n++) { const x = m[n]; for (let w = 0; w < W; w++) if (b[w] & x[w]) { t++; break; } } return t; }
+      const a2 = A[d + 1], b2 = B[d + 1];
+      for (let n = from; n <= 46 - left; n++) { const x = m[n]; let c = 0; for (let w = 0; w < W; w++) { c |= b[w] & x[w]; a2[w] = a[w] | x[w]; b2[w] = b[w] | (a[w] & x[w]); } t += c ? WAYS[45 - n][left - 1] : go(n + 1, left - 1, d + 1); }
       return t;
     };
-    return go(1, 6, 0, 0, 0) / 8145060;
+    return go(1, 6, 0) / 8145060;
   }
-  function generate({mode, g, fixed = [], banned = [], rules = [], past = new Set(), games = 5, rnd = Math.random}) {
+  function generate({mode, g, fixed = [], banned = [], rules = [], past = new Set(), games = 5, rnd = Math.random, others = []}) {
     const out = [];
     // 조합끼리 겹치는 개수 제한을 단계적으로 풀면서 찾습니다
     for (let lap = 1; lap <= 5 && out.length < games; lap++)
@@ -85,10 +87,10 @@ const Lotto = (() => {
         const s = draw(mode, g, fixed, banned, rnd);
         if (!s) return out;
         if (!rules.every(r => RULES[r](s)) || past.has(s.join())) continue;
-        if (out.some(o => o.filter(n => s.includes(n) && !fixed.includes(n)).length > lap || o.join() === s.join())) continue;
+        if (out.some(o => o.filter(n => s.includes(n) && !fixed.includes(n)).length > lap || o.join() === s.join()) || others.some(o => o.join() === s.join())) continue;
         out.push(s);
       }
-    if (mode === 'wide') return widen(out, fixed, banned, s => rules.every(r => RULES[r](s)) && !past.has(s.join()), rnd);
+    if (mode === 'wide') return widen(out, fixed, banned, s => rules.every(r => RULES[r](s)) && !past.has(s.join()), rnd, others);
     return out;
   }
   // 직전 n회 순위로 나눈 세 묶음이 다음 회차 번호를 평균 몇 개 맞혔나 (우연이면 2.00개)
