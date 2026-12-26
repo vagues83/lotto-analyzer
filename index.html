@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="19">
+<meta name="app-version" content="20">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 .help{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}.pt{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:0;align-items:center;text-align:left}.pt span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;color:#454c5a}.pt em{font-style:normal;font-size:13px;font-weight:700;color:var(--blue);margin-left:auto}.why{padding:14px 0;border-top:1px solid var(--line)}.why h3{margin:0 0 4px;font-size:16px;font-weight:700}.why p+p{margin-top:6px}.ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}.fact{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.fact>span:last-child{text-align:right;flex:none}
 .qr{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}.qr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#notice .wait{margin-top:14px;padding:14px 16px;border-radius:12px;background:#ffffff26;font-weight:600}#notice a,#notice button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:14px;padding:8px 16px;border-radius:12px;background:#ffe08a;color:#3d2c00;font-weight:700;text-align:left;text-decoration:none}button.duo{width:100%;text-align:left;border-radius:0;padding-bottom:0;align-items:center;grid-template-columns:auto 1fr 20px;gap:12px 24px}.arr{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.more1{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}.cam{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#10131a}.camtool{display:flex;gap:8px;margin-top:10px}.camtool button{flex:1;margin:0}.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam::after{content:"";position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 400px #0005}
 .nav2{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin:-8px -8px 12px}.nav2 button{display:grid;place-items:center;min-height:52px;border-radius:12px;line-height:1.35}.nav2 button:disabled{opacity:.22}.nav2 button:active{background:var(--bg)}.nav2 .arr{width:24px;height:24px}.nav2 h2{display:flex;align-items:center;gap:4px}.nav2 h2 .arr{width:18px;height:18px}.list{height:min(62vh,520px);overflow-y:auto;overscroll-behavior:contain;margin:0 -18px -18px;border-top:1px solid var(--line)}.list>button{display:grid;grid-template-columns:78px 86px minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:62px;padding:8px 18px;text-align:left;line-height:1.35;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 62px}.list>button>span:last-child{text-align:right}.list [aria-current]{background:var(--tint)}.list [aria-current]>b{color:var(--blue)}
-.prize{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff0d9;color:#7a4200;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.prize span{font-weight:700}.mine{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:0 14px;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700;text-align:left}.mine.win{background:#fff0d9;color:#7a4200}.step{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--bg);border-radius:12px;text-align:center;font-weight:700;margin:12px 0 0}.step button{font-size:22px;min-height:48px}.step button:disabled{opacity:.3}
+.lose{display:grid;gap:6px;text-align:center;padding:20px 14px;border-radius:12px;background:#eef1f7}.lose b{font-size:22px}.prize{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff0d9;color:#7a4200;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.prize span{font-weight:700}.mine{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:0 14px;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700;text-align:left}.mine.win{background:#fff0d9;color:#7a4200}.step{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--bg);border-radius:12px;text-align:center;font-weight:700;margin:12px 0 0}.step button{font-size:22px;min-height:48px}.step button:disabled{opacity:.3}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.12)}}.pop .ball{animation:pop .32s backwards;animation-delay:calc(var(--i)*28ms)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -243,11 +243,25 @@ function wins() {
 <div class="duo">${box('최근 1년 평균', `${(yw / y.length).toFixed(1)}명`, '회차당 1등')}${box('최근 1년 평균', eok(L.sum(y.map(x => x.w * x.p)) / yw), '1인당, 세금 떼기 전')}</div><div class="duo">${box('역대 최고 당첨금', eok(hi.p), `${hi.i + 1}회`)}${box('역대 최저 당첨금', eok(lo.p), `${lo.i + 1}회`)}</div>`;
 }
 // 한 회차에 저장한 번호들의 결과
-function result(r) {
-  const d = D[r - 1], c = [0, 0, 0, 0, 0, 0], list = S.saved.filter(x => x.r === r); if (!d) return null;
+function result(r, list = S.saved.filter(x => x.r === r)) {
+  const d = D[r - 1], c = [0, 0, 0, 0, 0, 0]; if (!d) return null;
   list.forEach(x => c[L.rank(x.s, d.slice(0, 6), d[6])]++);
   const pay = k => tier(d, k)?.[1] || (k === 4 ? 50000 : k === 5 ? 5000 : 0), money = L.sum([1, 2, 3, 4, 5].map(k => c[k] * pay(k))), ask = [1, 2, 3].filter(k => c[k] && !pay(k));
   return {n: list.length, hit: list.length - c[0], text: [1, 2, 3, 4, 5].filter(k => c[k]).map(k => `${k}등 ${c[k]}조합`).join(', '), money: (money ? fmt(money) + '원' : '') + (ask.length ? (money ? ' + ' : '') + `${ask.join('·')}등 당첨금(동행복권에서 확인)` : '')};
+}
+// QR을 읽으면 바로 뜨는 결과 화면. 당첨번호가 아직 없으면 받아 오는 대로 바뀝니다
+let view = null;
+function outcome() {
+  const {r, id} = view, d = D[r - 1], list = S.saved.filter(x => x.t === id), w = result(r, list), k = x => d ? L.rank(x.s, d.slice(0, 6), d[6]) : 0;
+  const best = Math.min(...list.map(k).filter(Boolean)), past = r < nextRound();
+  const head = d ? w.hit ? `<div class="prize" style="text-align:center;display:block;padding:20px 14px"><b style="font-size:30px;display:block">${best}등 당첨!</b><span style="display:block;margin-top:6px">${w.text}${w.money ? ` · ${w.money}` : ''}</span></div>` : '<div class="lose"><b>당첨되지 않았습니다</b></div>'
+    : past ? `<div class="lose"><b>${view.busy ? '당첨번호 확인 중입니다' : '당첨번호가 아직 올라오지 않았습니다'}</b><span class="s soft">올라오면 이 화면에 결과가 자동으로 나옵니다</span></div>` : `<div class="lose"><b>아직 추첨 전입니다</b><span class="s soft">${day(r - 1)} 추첨 뒤 결과가 자동으로 나옵니다</span></div>`;
+  return HEAD(`${r}회 결과`) + head + (d ? `<div class="last" style="margin-top:16px">${d.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(d[6])}</div>` : '') + `<div style="margin:12px 0">${[...list].sort((a, b) => (k(a) || 9) - (k(b) || 9)).map(x => `<div class="game">${six(x.s, 0, d ? d.slice(0, k(x) === 2 ? 7 : 6) : null)}${d ? `<span class="tag ${k(x) ? 'win' : ''}">${k(x) ? k(x) + '등' : x.s.filter(n => d.slice(0, 6).includes(n)).length + '개'}</span>` : ''}</div>`).join('')}</div><button class="go" data-act="close">확인</button><button class="sub" data-act="scan" style="margin-top:8px">다른 용지 찍기</button>`;
+}
+const again = () => { if (view && !$('sheet').hidden) $('sheetBody').innerHTML = outcome(); };
+async function reveal(r, id) {
+  close(); show('my'); view = {r, id, busy: !D[r - 1] && r < nextRound()}; sheet(outcome(), () => { view = null; });
+  if (view.busy) { await sync(); if (view) { view.busy = false; again(); } }
 }
 function my() {
   const wait = S.saved.filter(x => x.r > D.length).length;
@@ -257,7 +271,7 @@ function my() {
   by.forEach((l, r) => { const d = D[r - 1]; if (d) { const v = ([x]) => { const k = L.rank(x.s, d.slice(0, 6), d[6]); return k ? 100 - k * 10 : x.s.filter(n => d.slice(0, 6).includes(n)).length; }; l.sort((a, b) => v(b) - v(a)); } });
   $('my').innerHTML = [...by].sort((a, b) => b[0] - a[0]).map(([r, list]) => {
     const d = D[r - 1], w = result(r);
-    return `<div class="card"><div class="hd"><h2>${r}회</h2><span class="tag ${d ? w.hit ? 'win' : '' : 'wait'}">${d ? w.hit ? `${w.hit}조합 당첨` : '당첨 없음' : `${day(r - 1).slice(5)} 추첨 대기`}</span></div>${d ? `<div class="last">${d.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(d[6])}</div>${w.hit ? `<div class="prize"><b>${w.text}</b><span>${w.money}</span></div>` : ''}<p class="s soft" style="margin:14px 0 2px">내 번호 ${w.n}조합</p>` : ''}${list.map(([x, i]) => {
+    return `<div class="card"><div class="hd"><h2>${r}회</h2><span class="tag ${d ? w.hit ? 'win' : '' : 'wait'}">${d ? w.hit ? `${w.hit}조합 당첨` : '당첨 없음' : r < nextRound() ? '당첨번호 기다리는 중' : `${day(r - 1).slice(5)} 추첨 대기`}</span></div>${d ? `<div class="last">${d.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(d[6])}</div>${w.hit ? `<div class="prize"><b>${w.text}</b><span>${w.money}</span></div>` : ''}<p class="s soft" style="margin:14px 0 2px">내 번호 ${w.n}조합</p>` : ''}${list.map(([x, i]) => {
       const k = d ? L.rank(x.s, d.slice(0, 6), d[6]) : 0, n = d ? x.s.filter(v => d.slice(0, 6).includes(v)).length : 0;
       return `<div class="game">${six(x.s, 0, d ? d.slice(0, k === 2 ? 7 : 6) : null)}${d ? `<span class="tag ${k ? 'win' : ''}">${k ? k + '등' : n + '개'}</span>` : ''}<button class="ic" data-act="hist" data-i="${i}" aria-label="역대 성적 보기"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></button><button class="ic" style="margin:0 -8px 0 -6px" data-act="del" data-i="${i}" aria-label="삭제">${DEL}</button></div>`; }).join('')}</div>`; }).join('');
 }
@@ -308,10 +322,11 @@ async function read(img, zx) {
   return all[0]; // 용지에 QR이 여러 개면 번호가 든 것을 고릅니다
 }
 async function scan() {
+  view = null;
   if (!NATIVE) { sheet(HEAD('QR코드로 확인') + `<p>QR 확인은 카메라를 쓰기 때문에 <b>앱을 한 번만 새로 설치</b>해야 합니다. 지금 앱 위에 그대로 설치되고, 저장한 번호는 남습니다.</p><a class="go" style="display:grid;place-items:center;text-decoration:none" href="${APK}">새 앱 내려받기</a><p class="s soft" style="margin-top:12px">설치 전에는 휴대폰 기본 카메라로 용지의 QR코드를 찍어도 동행복권에서 결과를 볼 수 있습니다.</p>`); return; }
-  let stream = null, on = true, last = '', time = 0, total = 0, turn = 0, crop = 1, zoom = 2, light = false, cams = [], cam = 0, begun = 0, tip = 0, shot = 0, miss = 0, photo = ''; blurry = false;
+  let stream = null, on = true, last = '', time = 0, turn = 0, crop = 1, zoom = 2, light = false, cams = [], cam = 0, begun = 0, tip = 0, shot = 0, miss = 0, photo = ''; blurry = false;
   const stop = () => { on = false; clearTimeout(time); stream?.getTracks().forEach(t => t.stop()); document.removeEventListener('visibilitychange', hide); picks(); my(); home(); }, hide = () => { if (document.hidden) close(); };
-  sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><div class="camtool" id="camTool"></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요. 한 뼘쯤 떨어져서 비춰야 선명합니다.</p><button class="go" data-act="close" style="margin-top:8px">결과 보기</button>', stop);
+  sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><div class="camtool" id="camTool"></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요. 한 뼘쯤 떨어져서 비춰야 선명합니다.</p><button class="sub" data-act="close" style="margin-top:8px">닫기</button>', stop);
   const say = t => { if (on) $('camMsg').textContent = t; };
   const v = $('cam'), c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true});
   const track = () => stream?.getVideoTracks()[0], can = () => track()?.getCapabilities?.() || {}, set = o => track()?.applyConstraints({advanced: [o]});
@@ -389,11 +404,9 @@ async function scan() {
       if (q && q !== last) {
         last = q; const t = ticket(q);
         if (!t) say(`로또 6/45 용지의 QR코드가 아닙니다. 읽은 내용: ${q.slice(0, 60)}`);
-        else if (S.saved.some(y => y.t === t.id)) say('이미 찍은 용지입니다. 다른 용지를 비춰 주세요.');
         else {
-          t.list.forEach(s => S.saved.push({s, r: t.r, t: t.id})); total += t.list.length; save(); navigator.vibrate?.(80);
-          const d = D[t.r - 1], w = d && t.list.map(s => L.rank(s, d.slice(0, 6), d[6])).filter(Boolean).sort();
-          say(`${t.r}회 ${t.list.length}조합 저장 (모두 ${total}조합). ${d ? w.length ? w.map(k => k + '등').join(', ') + ' 당첨!' : '당첨 없음.' : '추첨 뒤 결과가 나옵니다.'} 다른 용지도 비춰 주세요.`);
+          if (!S.saved.some(y => y.t === t.id)) { t.list.forEach(s => S.saved.push({s, r: t.r, t: t.id})); save(); }
+          navigator.vibrate?.(80); reveal(t.r, t.id); return;
         }
       }
     } catch {}
@@ -417,7 +430,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['QR 읽기를 다시 만들어 넣었습니다. 흐리게 찍혀도 읽습니다'];
+const NEWS = ['QR을 읽으면 당첨 여부가 바로 나옵니다', '1256회 당첨번호를 넣었습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
@@ -472,13 +485,15 @@ async function sync() {
       if (x.draw_no !== no || !valid([...x.numbers, x.bonus_no], 7)) throw Error('형식');
       S.extra[no - BUILT - 1] = [...[...x.numbers].sort((a, b) => a - b), x.bonus_no, v.winners ?? -1, v.prize || 0, w.auto || 0, w.semi_auto || 0, w.manual || 0, ...[1, 2, 3, 4].flatMap(j => [x.divisions?.[j]?.winners || 0, x.divisions?.[j]?.prize || 0])].map(Number); k++;
     }
-    if (k) { seen = 0; save(); full(); }
+    if (k) { seen = 0; save(); full(); again(); }
     msg.textContent = '최신 자료';
   } catch { msg.textContent = `오프라인 · ${D.length}회까지`; synced = 0; }
   checked = true; recs();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { home(); if (Date.now() - synced > 6e5) sync(); } });
 setInterval(() => { if (!document.hidden && tab === 'home') home(); }, 30000);
+// 추첨은 끝났는데 당첨번호가 없는 내 번호가 있으면 2분마다 다시 확인합니다
+setInterval(() => { if (!document.hidden && Date.now() - synced > 1e5 && S.saved.some(x => x.r > D.length && x.r < nextRound())) sync(); }, 120000);
 
 let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
 S = {...S, ...(old || {})};
