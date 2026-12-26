@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="9">
+<meta name="app-version" content="10">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -114,7 +114,8 @@ const RULES = {sum: '합계 100~180', odd: '홀수 2~4개', zone: '번호대 3�
 const PNAME = {odd: '홀수 개수', high: '높은 번호', sum: '합계', run: '이웃한 번호', zone: '번호대', ac: 'AC값'};
 const PTEXT = {odd: '당첨번호 6개 중 홀수가 몇 개였는지', high: '23~45번이 몇 개였는지', sum: '6개를 모두 더한 값', run: '10, 11처럼 이어진 번호가 몇 쌍인지', zone: '1~10, 11~20 같은 번호대가 몇 종류인지', ac: '번호 간격이 얼마나 다양한지 (10이 가장 다양함)'};
 const ARR = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-const APK = 'https://github.com/vagues83/lotto-analyzer/raw/main/lotto-analyzer.apk', NATIVE = +(navigator.userAgent.match(/LottoApp\/(\d+)/) || [0, 0])[1], VER = +document.querySelector('meta[name=app-version]').content;
+const APK = 'https://github.com/vagues83/lotto-analyzer/raw/main/lotto-qr.zip', VER = +document.querySelector('meta[name=app-version]').content;
+let NATIVE = +(navigator.userAgent.match(/LottoApp\/(\d+)/) || [0, 0])[1];
 const SAVE = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>', DEL = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
 let S = {n: 9, mode: 'mix', rules: ['sum', 'odd', 'zone', 'run'], games: 5, fixed: [], banned: [], out: [], sort: 'n', extra: [], saved: [], mine: []};
 let D, nums, win, G, tab = 'home', pat = 'odd', all = false, shown = 20, tmp = [], undo = null, timer = 0, synced = 0, sheetDone = null, opener = null, checked = false, round = 0, added = 0, seen = 0;
@@ -313,7 +314,9 @@ async function scan() {
 // 새 버전 안내. 앱 껍데기가 새 화면을 다 받았으면 /saved가 그 버전을 알려 줍니다.
 async function news() {
   const box = $('notice'), put = h => { box.innerHTML = h; };
-  if (!NATIVE) put(`<a href="${APK}"><span>QR 확인 기능이 생겼습니다<br>앱을 한 번 새로 설치해 주세요</span>${ARR}</a>`);
+  // 설치 파일 확인을 한 번 더: 새 설치 파일만 /saved에 숫자로 답합니다
+  if (!NATIVE) { try { if (/^\d+$/.test(await (await fetch('/saved', {cache: 'no-store'})).text())) { NATIVE = 7; $('ver').textContent = '앱 버전 ' + VER; } } catch {} }
+  if (!NATIVE) put(`<a href="${APK}"><span>QR 기능은 설치가 한 번 필요합니다<br><span class="s">압축 파일을 받아 풀고, 안의 lotto-qr.apk를 누르세요</span></span>${ARR}</a>`);
   try {
     const r = await fetch('https://raw.githubusercontent.com/vagues83/lotto-analyzer/HEAD/version.json', {cache: 'no-store'}); if (!r.ok) return; const v = await r.json();
     if (NATIVE && v.apk > NATIVE && v.need > NATIVE) { put(`<a href="${APK}"><span>새 앱이 나왔습니다<br>한 번 새로 설치해 주세요</span>${ARR}</a>`); return; }
@@ -323,7 +326,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['업데이트 안내 시험에 성공했습니다', '이제 새 버전을 받는 동안 첫 화면에 진행 표시가 나옵니다', '첫 화면 당첨번호는 양옆 화살표로 회차를 넘겨 볼 수 있습니다'];
+const NEWS = ['설치 안내가 잘못 뜨지 않도록 확인을 강화했습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 window.goBack = () => { if (!$('sheet').hidden) { close(); return true; } if (tab !== 'home') { show('home'); return true; } return false; };
 function keep(list) { const r = nextRound(), before = [...S.saved]; let k = 0; list.forEach(s => { if (!S.saved.some(x => x.r === r && same(x.s, s))) { S.saved.push({s, r}); k++; } }); save(); picks(); my(); toast(k ? `${r}회 번호로 ${k}조합 저장했습니다` : '이미 저장한 번호입니다', k ? () => { S.saved = before; } : null); }

@@ -41,7 +41,7 @@ public class Main extends Activity {
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(false);
     s.setMediaPlaybackRequiresUserGesture(false);
-    s.setUserAgentString(s.getUserAgentString() + " LottoApp/7");
+    s.setUserAgentString(s.getUserAgentString() + " LottoApp/8");
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!HOST.equals(r.getUrl().getHost())) return null;
