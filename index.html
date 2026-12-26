@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="6">
+<meta name="app-version" content="7">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -51,14 +51,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 #toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:420px;background:#20242e;color:#fff;border-radius:14px;padding:4px 8px 4px 16px;min-height:48px;display:flex;align-items:center;justify-content:space-between;z-index:10;font-weight:600;font-size:14px}#toast button{color:#a9c3ff;font-weight:700;padding:0 10px}
 #my .ic{width:36px}#my .game{gap:6px}#my .tag{padding:4px 7px}
 @media(max-width:350px){.card{padding:18px 14px}.chips{margin-inline:-14px;padding-inline:14px}#my .ball{font-size:13px}}
-.help{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}.pt{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:10px;align-items:center;text-align:left}.pt span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;color:#454c5a}.pt em{font-style:normal;font-size:13px;font-weight:700;color:var(--blue);margin-left:auto}.why{padding:14px 0;border-top:1px solid var(--line)}.why h3{margin:0 0 4px;font-size:16px;font-weight:700}.why p+p{margin-top:6px}.ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}.fact{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.fact>span:last-child{text-align:right;flex:none}
+.help{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}.pt{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:0;align-items:center;text-align:left}.pt span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;color:#454c5a}.pt em{font-style:normal;font-size:13px;font-weight:700;color:var(--blue);margin-left:auto}.why{padding:14px 0;border-top:1px solid var(--line)}.why h3{margin:0 0 4px;font-size:16px;font-weight:700}.why p+p{margin-top:6px}.ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}.fact{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.fact>span:last-child{text-align:right;flex:none}
+.qr{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}.qr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#notice a,#notice button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:14px;padding:8px 16px;border-radius:12px;background:#ffe08a;color:#3d2c00;font-weight:700;text-align:left;text-decoration:none}button.duo{width:100%;text-align:left;border-radius:0;padding-bottom:0;align-items:center;grid-template-columns:auto 1fr 20px;gap:12px 24px}.arr{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.more1{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}.cam{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#10131a}.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam::after{content:"";position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 400px #0005}
 .prize{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff0d9;color:#7a4200;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.prize span{font-weight:700}.mine{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:0 14px;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700;text-align:left}.mine.win{background:#fff0d9;color:#7a4200}.step{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--bg);border-radius:12px;text-align:center;font-weight:700;margin:12px 0 0}.step button{font-size:22px;min-height:48px}.step button:disabled{opacity:.3}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.12)}}.pop .ball{animation:pop .32s backwards;animation-delay:calc(var(--i)*28ms)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <section id="v-home">
-<div class="top hero"><div class="wrap"><div class="line"><p class="s" id="nextDate"></p><span class="pill" id="sync" role="status"></span></div><p class="big" id="nextTitle"></p><p class="s" id="nextWhen" style="margin-top:4px"></p></div></div>
+<div class="top hero"><div class="wrap"><div class="line"><p class="s" id="nextDate"></p><span class="pill" id="sync" role="status"></span></div><p class="big" id="nextTitle"></p><p class="s" id="nextWhen" style="margin-top:4px"></p><div id="notice" role="status"></div></div></div>
 <div class="wrap">
 <div class="card lift" id="last"></div>
 <div class="card"><div class="hd"><h2>번호 뽑기</h2><button data-act="settings" id="setBtn">상세 설정</button></div>
@@ -91,7 +92,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 </div></section>
 
 <section id="v-my" hidden><div class="top"><div class="wrap"><h1>당첨 확인</h1><p class="s" id="mySub" style="color:#dbe5ff"></p></div></div>
-<div class="wrap" style="padding-top:12px"><button class="go" data-act="add" style="margin:0 0 12px">내 용지 번호 입력</button><div id="my"></div><p class="s soft" style="padding:4px 4px 16px">당첨금은 세금을 떼기 전 금액입니다. 실제 당첨 여부는 용지의 QR코드나 <a href="https://www.dhlottery.co.kr/" style="color:inherit">동행복권</a>에서 꼭 확인하세요.</p></div></section>
+<div class="wrap" style="padding-top:12px"><button class="go qr" data-act="scan"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M8 8h3v3H8zM13 13h3v3h-3zM14 8h2M8 14v2"/></svg>QR코드로 확인</button><button class="sub" data-act="add" style="margin:8px 0 12px;background:#fff">번호 직접 입력</button><div id="my"></div><p class="s soft" style="padding:4px 4px 16px">당첨금은 세금을 떼기 전 금액입니다. 실제 당첨 여부는 용지의 QR코드나 <a href="https://www.dhlottery.co.kr/" style="color:inherit">동행복권</a>에서 꼭 확인하세요.</p></div></section>
 
 <nav aria-label="메뉴">
 <button data-tab="home"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><circle cx="17" cy="11" r="4"/><circle cx="10" cy="18" r="3.5"/></svg>번호 뽑기</button>
@@ -101,7 +102,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 <div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" id="sheetBody"></div></div>
 <div id="toast" role="status" hidden><span></span><button data-act="undo">되돌리기</button></div>
 
-<script src="core.js"></script><script src="data.js"></script>
+<script src="core.js"></script><script src="data.js"></script><script src="jsqr.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), L = Lotto, KEY = 'lotto-analyzer-1', WEEK = 6048e5;
@@ -111,6 +112,8 @@ const MODES = {mix: ['골고루 섞기', '실제 당첨과 비슷하게'], hot: 
 const RULES = {sum: '합계 100~180', odd: '홀수 2~4개', zone: '번호대 3종 이상', run: '이웃한 번호 1쌍 이하'};
 const PNAME = {odd: '홀수 개수', high: '높은 번호', sum: '합계', run: '이웃한 번호', zone: '번호대', ac: 'AC값'};
 const PTEXT = {odd: '당첨번호 6개 중 홀수가 몇 개였는지', high: '23~45번이 몇 개였는지', sum: '6개를 모두 더한 값', run: '10, 11처럼 이어진 번호가 몇 쌍인지', zone: '1~10, 11~20 같은 번호대가 몇 종류인지', ac: '번호 간격이 얼마나 다양한지 (10이 가장 다양함)'};
+const ARR = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const APK = 'https://github.com/vagues83/lotto-analyzer/raw/main/lotto-analyzer.apk', NATIVE = +(navigator.userAgent.match(/LottoApp\/(\d+)/) || [0, 0])[1], VER = +document.querySelector('meta[name=app-version]').content;
 const SAVE = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>', DEL = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
 let S = {n: 9, mode: 'mix', rules: ['sum', 'odd', 'zone', 'run'], games: 5, fixed: [], banned: [], out: [], sort: 'n', extra: [], saved: [], mine: []};
 let D, nums, win, G, tab = 'home', pat = 'odd', all = false, shown = 20, tmp = [], undo = null, timer = 0, synced = 0, sheetDone = null, opener = null, checked = false, round = 0, added = 0;
@@ -140,7 +143,7 @@ function home() {
   $('nextTitle').textContent = `제${r}회`;
   $('nextWhen').textContent = '판매 마감까지 ' + (h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간` : `${h}시간 ${Math.floor(left % 36e5 / 6e4)}분`);
   const x = D.at(-1), i = D.length;
-  $('last').innerHTML = `<div class="hd"><h2>${i}회 당첨번호</h2><span class="s soft">${day(i - 1)}</span></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div>${x[7] > 0 ? `<div class="duo"><p class="s soft">1등 당첨자<b style="color:var(--ink)">${x[7]}명</b></p><p class="s soft">1인당 당첨금<b style="color:var(--ink)">${eok(x[8])}</b></p></div>` : ''}`;
+  $('last').innerHTML = `<div class="hd"><h2>${i}회 당첨번호</h2><span class="s soft">${day(i - 1)}</span></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div>${x[7] > 0 ? `<button class="duo" data-act="prizes" data-i="${i - 1}" aria-label="${i}회 등수별 인원과 당첨금 보기"><span class="s soft">1등 당첨자<b style="color:var(--ink)">${x[7]}명</b></span><span class="s soft">1인당 당첨금<b style="color:var(--ink)">${fmt(x[8])}원</b></span>${ARR}</button>` : ''}`;
   const w = result(i); if (w?.n) $('last').innerHTML += `<button class="mine ${w.hit ? 'win' : ''}" data-tab="my"><span>${w.hit ? `내 번호 당첨! ${w.text}` : `내 번호 ${w.n}조합, 당첨 없음`}</span><span>보기</span></button>`;
   const on = Object.keys(RULES).filter(k => !S.rules.includes(k)).length;
   const t = [S.fixed.length && '고정 ' + S.fixed.join(', '), S.banned.length && '제외 ' + S.banned.join(', '), on && `조건 ${on}개 꺼짐`].filter(Boolean).join(' · ');
@@ -179,6 +182,12 @@ function test() {
   $('test').innerHTML = `<thead><tr><th>직전</th><th>많이</th><th>보통</th><th>적게</th></tr></thead><tbody>${P.slice(0, 5).map(([t, n]) => { const r = L.backtest(nums, n); m = r.m; mg = r.margin; return `<tr><td>${t}</td>${r.avg.map(a => { big = Math.max(big, Math.abs(a - 2)); return `<td>${a.toFixed(2)}개</td>`; }).join('')}</tr>`; }).join('')}</tbody>`;
   $('testText').textContent = `${fmt(m)}회를 검사했습니다. 가장 큰 차이도 ${big.toFixed(2)}개뿐이고 우연의 오차(±${mg.toFixed(2)}개)와 비슷해서, 많이 나온 번호가 더 유리하다고 볼 수 없습니다.`;
 }
+// 등수별 인원과 1인당 당첨금. 자료가 없으면 null
+const tier = (d, k) => k === 1 ? (d[7] >= 0 && d.length > 7 ? [d[7], d[8]] : null) : d.length >= 20 ? [d[8 + k * 2], d[9 + k * 2]] : null;
+function prizes(i) {
+  const how = ['번호 6개 일치', '5개 + 보너스 일치', '5개 일치', '4개 일치', '3개 일치'], d = D[i];
+  sheet(HEAD(`${i + 1}회 등수별 당첨금`) + `<div class="last" style="margin-bottom:14px">${d.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(d[6])}</div>` + how.map((t, j) => { const x = tier(d, j + 1); return `<div class="fact"><span><b>${j + 1}등</b><br><span class="s soft">${t}</span></span><span>${x ? x[0] ? `<b>${fmt(x[1])}원</b><br><span class="s soft">${fmt(x[0])}명</span>` : '<b>당첨자 없음</b>' : '<span class="soft">자료 없음</span>'}</span></div>`; }).join('') + '<p class="s soft" style="margin-top:10px">한 사람이 받는 금액이며, 세금을 떼기 전입니다.</p><button class="go" data-act="close">확인</button>');
+}
 // 회차별 패턴
 const ac = s => { const d = new Set(); for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) d.add(s[i] - s[j]); return d.size - 5; };
 const odds = s => s.filter(n => n % 2).length;
@@ -207,7 +216,7 @@ function help() { sheet(HEAD('분석 방법 쉽게 보기') + '<p class="ex b" s
 function recs() {
   const q = +$('find').value, list = q ? (q >= 1 && q <= D.length ? [q - 1] : []) : Array.from({length: Math.min(shown, D.length)}, (_, i) => D.length - 1 - i);
   $('recSub').textContent = `1회부터 ${D.length}회까지 모두 있습니다`;
-  $('recs').innerHTML = list.map(i => { const x = D[i]; return `<div class="rec"><div class="hd"><b>${i + 1}회</b><span class="s soft">${day(i)}</span></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div><p class="s soft" style="margin-top:8px">${x[7] > 0 ? `1등 ${x[7]}명 · 1인당 ${eok(x[8])}` : x[7] === 0 ? '1등 없음' : '1등 기록 없음'}</p><button class="pt" data-act="detail" data-i="${i}" aria-label="${i + 1}회 패턴 자세히 보기">${brief(x.slice(0, 6)).map(t => `<span>${t}</span>`).join('')}<em>자세히</em></button></div>`; }).join('') || '<p class="soft">그 회차는 아직 없습니다.</p>';
+  $('recs').innerHTML = list.map(i => { const x = D[i]; return `<div class="rec"><div class="hd"><b>${i + 1}회</b><span class="s soft">${day(i)}</span></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div><button class="more1 s soft" data-act="prizes" data-i="${i}" aria-label="${i + 1}회 등수별 인원과 당첨금 보기"><span>${x[7] > 0 ? `1등 ${x[7]}명 · 1인당 ${fmt(x[8])}원` : x[7] === 0 ? '1등 없음' : '1등 기록 없음'}</span>${ARR}</button><button class="pt" data-act="detail" data-i="${i}" aria-label="${i + 1}회 패턴 자세히 보기">${brief(x.slice(0, 6)).map(t => `<span>${t}</span>`).join('')}<em>자세히</em></button></div>`; }).join('') || '<p class="soft">그 회차는 아직 없습니다.</p>';
   $('moreRec').hidden = !!q || shown >= D.length; const hand = S.extra.some(x => x.length === 7), late = checked && Date.now() > Date.UTC(2002, 11, 7 + D.length * 7, 12, 30);
   $('undoDraw').hidden = !hand; $('manual').hidden = !hand && !late; $('manual').querySelector('h2').textContent = late ? '당첨번호를 아직 받지 못했습니다' : '직접 입력한 회차가 있습니다'; $('manual').querySelector('[data-act=addDraw]').hidden = !late;
 }
@@ -222,13 +231,13 @@ function wins() {
 function result(r) {
   const d = D[r - 1], c = [0, 0, 0, 0, 0, 0], list = S.saved.filter(x => x.r === r); if (!d) return null;
   list.forEach(x => c[L.rank(x.s, d.slice(0, 6), d[6])]++);
-  const money = c[1] * (d[8] || 0) + c[4] * 50000 + c[5] * 5000, ask = c[2] + c[3] || (c[1] && !d[8]);
-  return {n: list.length, hit: list.length - c[0], text: [1, 2, 3, 4, 5].filter(k => c[k]).map(k => `${k}등 ${c[k]}조합`).join(', '), money: (money ? fmt(money) + '원' : '') + (ask ? (money ? ' + ' : '') + `${[c[1] && !d[8] && 1, c[2] && 2, c[3] && 3].filter(Boolean).join('·')}등 당첨금(동행복권에서 확인)` : '')};
+  const pay = k => tier(d, k)?.[1] || (k === 4 ? 50000 : k === 5 ? 5000 : 0), money = L.sum([1, 2, 3, 4, 5].map(k => c[k] * pay(k))), ask = [1, 2, 3].filter(k => c[k] && !pay(k));
+  return {n: list.length, hit: list.length - c[0], text: [1, 2, 3, 4, 5].filter(k => c[k]).map(k => `${k}등 ${c[k]}조합`).join(', '), money: (money ? fmt(money) + '원' : '') + (ask.length ? (money ? ' + ' : '') + `${ask.join('·')}등 당첨금(동행복권에서 확인)` : '')};
 }
 function my() {
   const wait = S.saved.filter(x => x.r > D.length).length;
-  $('mySub').textContent = S.saved.length ? `${S.saved.length}조합 저장됨${wait ? ` · ${wait}조합 추첨 대기` : ''}` : '번호를 넣으면 몇 등인지 알려 드립니다';
-  if (!S.saved.length) { $('my').innerHTML = `<div class="card empty">${six([7, 14, 21, 28, 35, 42], 0, [])}<h2>확인할 번호를 넣어 주세요</h2><p class="soft" style="margin-top:6px">추첨 전에 넣어 두면 추첨 뒤 자동으로 결과가 나옵니다. 지난 회차도 확인할 수 있습니다.</p></div>`; return; }
+  $('mySub').textContent = S.saved.length ? `${S.saved.length}조합 저장됨${wait ? ` · ${wait}조합 추첨 대기` : ''}` : '용지의 QR코드를 찍으면 몇 등인지 알려 드립니다';
+  if (!S.saved.length) { $('my').innerHTML = `<div class="card empty">${six([7, 14, 21, 28, 35, 42], 0, [])}<h2>용지의 QR코드를 찍어 주세요</h2><p class="soft" style="margin-top:6px">추첨 전에 찍어 두면 추첨 뒤 자동으로 결과가 나옵니다. 지난 회차 용지도 확인할 수 있습니다.</p></div>`; return; }
   const by = new Map(); S.saved.forEach((x, i) => by.set(x.r, [...(by.get(x.r) || []), [x, i]]));
   by.forEach((l, r) => { const d = D[r - 1]; if (d) { const v = ([x]) => { const k = L.rank(x.s, d.slice(0, 6), d[6]); return k ? 100 - k * 10 : x.s.filter(n => d.slice(0, 6).includes(n)).length; }; l.sort((a, b) => v(b) - v(a)); } });
   $('my').innerHTML = [...by].sort((a, b) => b[0] - a[0]).map(([r, list]) => {
@@ -254,15 +263,66 @@ const reset = () => { const t = $('sheetBody').scrollTop, a = document.activeEle
 function entry(max) {
   const add = max === 7; round = add ? D.length + 1 : S.lastRound > D.length ? S.lastRound : nextRound(); added = 0;
   if (!add) round = Math.min(round, nextRound());
-  settings.body = () => HEAD(add ? `${round}회 당첨번호 입력` : '내 용지 번호 입력') + (add ? '' : `<div class="step"><button data-act="round" data-k="-1" aria-label="이전 회차" ${round <= 1 ? 'disabled' : ''}>−</button><span>${round}회 <span class="s soft">${day(round - 1)}</span></span><button data-act="round" data-k="1" aria-label="다음 회차" ${round >= nextRound() ? 'disabled' : ''}>+</button></div>`) + (add ? '<p class="s soft">당첨번호 6개를 고른 뒤 마지막에 보너스 번호를 고르세요.</p>' : '') + `<div class="pad">${L.ALL.map(n => `<button data-act="num" data-k="${n}" data-max="${max}" class="${tmp.includes(n) ? 'on' : ''}" aria-pressed="${tmp.includes(n)}">${n}</button>`).join('')}</div><p class="b" style="min-height:24px" role="status">${tmp.length ? (add ? tmp.slice(0, 6).join(', ') + (tmp[6] ? ` + 보너스 ${tmp[6]}` : '') : [...tmp].sort((a, b) => a - b).join(', ')) : added ? `${added}조합 저장했습니다. 다음 번호를 고르세요.` : ''}</p>` + (add ? `<button class="go" data-act="drawOk" ${tmp.length === max ? '' : 'disabled'}>${tmp.length === max ? '저장' : `${max - tmp.length}개 더 고르세요`}</button>` : `<button class="go" data-act="numOk" ${tmp.length === 6 ? '' : 'disabled'}>${tmp.length === 6 ? '저장하고 계속 입력' : `${6 - tmp.length}개 더 고르세요`}</button><button class="sub" data-act="numEnd" style="margin-top:8px">${tmp.length === 6 ? '저장하고 결과 보기' : '입력 마치고 결과 보기'}</button>`);
+  settings.body = () => HEAD(add ? `${round}회 당첨번호 입력` : '번호 직접 입력') + (add ? '' : `<div class="step"><button data-act="round" data-k="-1" aria-label="이전 회차" ${round <= 1 ? 'disabled' : ''}>−</button><span>${round}회 <span class="s soft">${day(round - 1)}</span></span><button data-act="round" data-k="1" aria-label="다음 회차" ${round >= nextRound() ? 'disabled' : ''}>+</button></div>`) + (add ? '<p class="s soft">당첨번호 6개를 고른 뒤 마지막에 보너스 번호를 고르세요.</p>' : '') + `<div class="pad">${L.ALL.map(n => `<button data-act="num" data-k="${n}" data-max="${max}" class="${tmp.includes(n) ? 'on' : ''}" aria-pressed="${tmp.includes(n)}">${n}</button>`).join('')}</div><p class="b" style="min-height:24px" role="status">${tmp.length ? (add ? tmp.slice(0, 6).join(', ') + (tmp[6] ? ` + 보너스 ${tmp[6]}` : '') : [...tmp].sort((a, b) => a - b).join(', ')) : added ? `${added}조합 저장했습니다. 다음 번호를 고르세요.` : ''}</p>` + (add ? `<button class="go" data-act="drawOk" ${tmp.length === max ? '' : 'disabled'}>${tmp.length === max ? '저장' : `${max - tmp.length}개 더 고르세요`}</button>` : `<button class="go" data-act="numOk" ${tmp.length === 6 ? '' : 'disabled'}>${tmp.length === 6 ? '저장하고 계속 입력' : `${6 - tmp.length}개 더 고르세요`}</button><button class="sub" data-act="numEnd" style="margin-top:8px">${tmp.length === 6 ? '저장하고 결과 보기' : '입력 마치고 결과 보기'}</button>`);
   tmp = []; sheet(settings.body(), add ? null : my);
 }
+// 용지 QR: ?v=회차4자리 + (q자동/m수동 등 한 글자 + 번호 12자리)씩 + 용지 고유번호
+function ticket(text) {
+  const m = /^https?:\/\/[\w.]*dhlottery\.co\.kr\/.*[?&]v=(\d{4})((?:[a-z]\d{12})+)(\d*)/i.exec(text); if (!m) return null;
+  const list = m[2].match(/[a-z]\d{12}/gi).map(g => g.slice(1).match(/\d\d/g).map(Number).sort((a, b) => a - b)).filter(a => valid(a, 6)), r = +m[1];
+  return list.length && r >= 1 && r <= nextRound() + 1 ? {r, list, id: m[1] + '-' + m[3]} : null;
+}
+async function scan() {
+  if (!NATIVE) { sheet(HEAD('QR코드로 확인') + `<p>QR 확인은 카메라를 쓰기 때문에 <b>앱을 한 번만 새로 설치</b>해야 합니다. 지금 앱 위에 그대로 설치되고, 저장한 번호는 남습니다.</p><a class="go" style="display:grid;place-items:center;text-decoration:none" href="${APK}">새 앱 내려받기</a><p class="s soft" style="margin-top:12px">설치 전에는 휴대폰 기본 카메라로 용지의 QR코드를 찍어도 동행복권에서 결과를 볼 수 있습니다.</p>`); return; }
+  let stream = null, on = true, last = '', time = 0, total = 0;
+  const stop = () => { on = false; clearTimeout(time); stream?.getTracks().forEach(t => t.stop()); document.removeEventListener('visibilitychange', hide); picks(); my(); home(); }, hide = () => { if (document.hidden) close(); };
+  sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요.</p><button class="go" data-act="close" style="margin-top:8px">결과 보기</button><a class="sub" id="official" hidden style="display:grid;place-items:center;text-decoration:none;margin-top:8px">동행복권 공식 결과 보기</a>', stop);
+  const say = t => { if (on) $('camMsg').textContent = t; };
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: 'environment', width: {ideal: 1280}, height: {ideal: 720}}}); }
+  catch (e) { say(e.name === 'NotAllowedError' ? '카메라를 쓸 수 없습니다. 휴대폰 설정 → 애플리케이션 → 로또 분석기 2 → 권한에서 카메라를 허용해 주세요.' : '카메라를 열지 못했습니다. 다른 앱이 쓰고 있는지 확인하거나 번호를 직접 입력해 주세요.'); return; }
+  if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
+  document.addEventListener('visibilitychange', hide);
+  const v = $('cam'), c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}); c.width = c.height = 640; v.srcObject = stream; v.play().catch(() => {});
+  const look = () => {
+    if (!on) return;
+    if (v.videoWidth) {
+      const n = Math.min(v.videoWidth, v.videoHeight); x.drawImage(v, (v.videoWidth - n) / 2, (v.videoHeight - n) / 2, n, n, 0, 0, 640, 640);
+      const q = jsQR(x.getImageData(0, 0, 640, 640).data, 640, 640, {inversionAttempts: 'dontInvert'});
+      if (q?.data && q.data !== last) {
+        last = q.data; const t = ticket(q.data); if (t) { $('official').href = q.data; $('official').hidden = false; }
+        if (!t) say('로또 6/45 용지의 QR코드가 아닙니다.');
+        else if (S.saved.some(y => y.t === t.id)) say('이미 찍은 용지입니다. 다른 용지를 비춰 주세요.');
+        else {
+          t.list.forEach(s => S.saved.push({s, r: t.r, t: t.id})); total += t.list.length; save(); navigator.vibrate?.(80);
+          const d = D[t.r - 1], w = d && t.list.map(s => L.rank(s, d.slice(0, 6), d[6])).filter(Boolean).sort();
+          say(`${t.r}회 ${t.list.length}조합 저장 (모두 ${total}조합). ${d ? w.length ? w.map(k => k + '등').join(', ') + ' 당첨!' : '당첨 없음.' : '추첨 뒤 결과가 나옵니다.'} 다른 용지도 비춰 주세요.`);
+        }
+      }
+    }
+    time = setTimeout(look, 160);
+  };
+  look();
+}
+// 새 버전 안내. 앱 껍데기가 새 화면을 다 받았으면 /saved가 그 버전을 알려 줍니다.
+async function news() {
+  const box = $('notice'), put = h => { box.innerHTML = h; };
+  if (!NATIVE) put(`<a href="${APK}"><span>QR 확인 기능이 생겼습니다<br>앱을 한 번 새로 설치해 주세요</span>${ARR}</a>`);
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/vagues83/lotto-analyzer/HEAD/version.json', {cache: 'no-store'}); if (!r.ok) return; const v = await r.json();
+    if (NATIVE && v.apk > NATIVE && v.need > NATIVE) { put(`<a href="${APK}"><span>새 앱이 나왔습니다<br>한 번 새로 설치해 주세요</span>${ARR}</a>`); return; }
+    if (!NATIVE || !(v.version > VER)) return;
+    for (let k = 0; k < 20; k++) { const n = +(await (await fetch('/saved', {cache: 'no-store'})).text()); if (n > VER) { put(`<button data-act="apply"><span>업데이트되었습니다<br>다시 실행해 주세요</span>${ARR}</button>`); return; } await new Promise(f => setTimeout(f, 3000)); }
+  } catch {}
+}
+const NEWS = ['용지의 QR코드를 찍으면 몇 등인지 바로 알려 줍니다', '당첨금 옆 화살표를 누르면 1~5등 인원과 금액이 나옵니다', '새 버전이 나오면 첫 화면에서 알려 줍니다'];
+// 휴대폰의 뒤로 가기 버튼. 처리했으면 true
+window.goBack = () => { if (!$('sheet').hidden) { close(); return true; } if (tab !== 'home') { show('home'); return true; } return false; };
 function keep(list) { const r = nextRound(), before = [...S.saved]; let k = 0; list.forEach(s => { if (!S.saved.some(x => x.r === r && same(x.s, s))) { S.saved.push({s, r}); k++; } }); save(); picks(); my(); toast(k ? `${r}회 번호로 ${k}조합 저장했습니다` : '이미 저장한 번호입니다', k ? () => { S.saved = before; } : null); }
 const ACT = {
   make: () => { make(true); $('picks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center'}); },
   n: b => { S.n = +b.dataset.k; calc(); document.querySelectorAll('[data-seg]').forEach(x => press(x, 'k', S.n)); stat(); make(true); },
   mode: b => { S.mode = b.dataset.k; press($('ways'), 'k', S.mode); make(true); },
-  settings, close, help, detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
+  settings, close, help, scan, prizes: b => prizes(+b.dataset.i), apply: () => location.reload(), detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
   lock: b => { const n = +b.dataset.k; if (S.fixed.includes(n)) { S.fixed = S.fixed.filter(x => x !== n); S.banned.push(n); } else if (S.banned.includes(n)) S.banned = S.banned.filter(x => x !== n); else if (S.fixed.length < 5) S.fixed.push(n); else { S.banned.push(n); toast('고정은 5개까지라 제외로 넣었습니다'); } S.fixed.sort((a, c) => a - c); S.banned.sort((a, c) => a - c); reset(); },
   unlock: () => { S.fixed = []; S.banned = []; reset(); }, games: b => { S.games = +b.dataset.k; reset(); },
   rule: b => { const k = b.dataset.k; S.rules = S.rules.includes(k) ? S.rules.filter(x => x !== k) : [...S.rules, k]; b.setAttribute('aria-checked', S.rules.includes(k)); },
@@ -297,10 +357,10 @@ async function sync() {
     if (!Number.isInteger(last)) throw Error('형식');
     for (let no = BUILT + 1; no <= last; no++) {
       const have = S.extra[no - BUILT - 1];
-      if (have?.length === 12 && have[7] > 0) continue;
+      if (have?.length === 20 && have[18] > 0) continue;
       const x = await get(no), v = x.divisions?.[0] || {}, w = x.winners_combination || {};
       if (x.draw_no !== no || !valid([...x.numbers, x.bonus_no], 7)) throw Error('형식');
-      S.extra[no - BUILT - 1] = [...[...x.numbers].sort((a, b) => a - b), x.bonus_no, v.winners ?? -1, v.prize || 0, w.auto || 0, w.semi_auto || 0, w.manual || 0].map(Number); k++;
+      S.extra[no - BUILT - 1] = [...[...x.numbers].sort((a, b) => a - b), x.bonus_no, v.winners ?? -1, v.prize || 0, w.auto || 0, w.semi_auto || 0, w.manual || 0, ...[1, 2, 3, 4].flatMap(j => [x.divisions?.[j]?.winners || 0, x.divisions?.[j]?.prize || 0])].map(Number); k++;
     }
     if (k) { save(); full(); }
     msg.textContent = '최신 자료';
@@ -319,9 +379,11 @@ calc();
 // 이전 버전의 '내 번호 확인' 칸에 있던 번호를 옮깁니다
 if (valid(S.mine, 6)) S.saved.push({s: [...S.mine].sort((a, b) => a - b), r: nextRound()});
 S.mine = [];
-$('ver').textContent = '앱 버전 ' + document.querySelector('meta[name=app-version]').content;
+$('ver').textContent = '앱 버전 ' + VER + (NATIVE ? '' : ' (설치 파일이 예전 것)');
+const fresh = old && S.ver !== VER; S.ver = VER;
 if (!S.out.length) make();
-full(); show('home'); save(); sync();
+full(); show('home'); save(); sync(); news();
+if (fresh) sheet(HEAD(`버전 ${VER}로 업데이트되었습니다`) + NEWS.map(t => `<p class="why">${t}</p>`).join('') + '<button class="go" data-act="close">확인</button>');
 window.APP_READY = true; // 앱이 이 값을 보고 새 버전이 정상인지 확인합니다
 }
 </script></body></html>

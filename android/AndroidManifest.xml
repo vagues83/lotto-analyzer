@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.lotto.numbers" android:versionCode="6" android:versionName="2.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.lotto.numbers" android:versionCode="7" android:versionName="3.0">
 <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
 <uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.CAMERA"/>
+<uses-feature android:name="android.hardware.camera" android:required="false"/>
 <application android:label="로또 분석기 2" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false">
 <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
