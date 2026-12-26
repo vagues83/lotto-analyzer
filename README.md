@@ -6,7 +6,7 @@
 - `app.html`: 앱이 켜질 때 받아 가는 화면 파일. 새 버전은 다음에 앱을 켤 때 적용됩니다.
 - 당첨번호는 앱이 [smok95/lotto](https://github.com/smok95/lotto)에서 직접 받습니다.
 
-글꼴은 Pretendard(SIL OFL, `FONT-LICENSE.txt`)입니다.
+QR 읽기는 zxing-wasm 3.1.9(MIT, `ZXING-LICENSE.txt`)이고 못 켜면 jsQR 1.4.0(Apache 2.0, `JSQR-LICENSE.txt`)을 씁니다, 글꼴은 Pretendard(SIL OFL, `FONT-LICENSE.txt`)입니다.
 
 ## 화면이나 기능을 고칠 때
 
