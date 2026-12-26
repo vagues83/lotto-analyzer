@@ -31,8 +31,6 @@ const Lotto = (() => {
     s.forEach(n => k[g[n]]++);
     while (s.length < 6) {
       let pool = ALL.filter(n => !s.includes(n) && !banned.includes(n)), want = null;
-      if (mode === 'hot') want = 0;
-      if (mode === 'cold') want = 2;
       if (mode === 'mix') {
         const open = [0, 1, 2].filter(i => pool.some(n => g[n] === i)), low = Math.min(...open.map(i => k[i]));
         want = pick(open.filter(i => k[i] === low), rnd);
@@ -49,6 +47,36 @@ const Lotto = (() => {
     zone: s => new Set(s.map(zone)).size >= 3,
     run: s => PATTERNS[3].f(s) <= 1,
   };
+  // 두 조합이 k개 겹칠 때, 814만 가지 중 둘 다 5등 이상이 되는 경우의 수. 작을수록 당첨 기회가 넓게 퍼집니다.
+  const BOTH = [400, 3700, 13900, 31470, 60486, 109770, 1e9];
+  const common = (a, b) => { let k = 0; for (const n of a) if (b.includes(n)) k++; return k; };
+  // 번호를 하나씩 바꿔 보며 조합끼리 겹침을 줄입니다. 고정·제외 번호와 조건은 지킵니다.
+  function widen(list, fixed, banned, ok, rnd) {
+    const out = list.map(s => [...s]), free = ALL.filter(n => !banned.includes(n) && !fixed.includes(n));
+    if (out.length < 2 || fixed.length > 5) return out;
+    const cost = (s, i) => { let t = 0; for (let j = 0; j < out.length; j++) if (j !== i) t += BOTH[common(s, out[j])]; return t; };
+    for (let t = 0; t < 12000; t++) {
+      const i = Math.floor(rnd() * out.length), s = out[i], a = pick(s, rnd), b = pick(free, rnd);
+      if (fixed.includes(a) || s.includes(b)) continue;
+      const x = s.map(n => n === a ? b : n).sort((p, q) => p - q);
+      if (cost(x, i) <= cost(s, i) && ok(x)) out[i] = x;
+    }
+    return out;
+  }
+  // 5등(3개 일치) 이상이 하나라도 나올 확률. 814만 가지 추첨 결과를 모두 셉니다.
+  const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); }, WAYS = Array.from({length: 46}, (_, n) => [0, 1, 2, 3].map(k => C(n, k)));
+  function chance(list) {
+    const m = Array(46).fill(0); list.forEach((s, i) => s.forEach(n => { m[n] |= 1 << i; }));
+    // a, b, c: 1개, 2개, 3개 이상 맞은 조합들
+    const go = (from, left, a, b, c) => {
+      if (c) return WAYS[46 - from][left];
+      let t = 0;
+      if (left === 1) { if (b) for (let n = from; n < 46; n++) if (b & m[n]) t++; return t; }
+      for (let n = from; n <= 46 - left; n++) t += go(n + 1, left - 1, a | m[n], b | (a & m[n]), b & m[n]);
+      return t;
+    };
+    return go(1, 6, 0, 0, 0) / 8145060;
+  }
   function generate({mode, g, fixed = [], banned = [], rules = [], past = new Set(), games = 5, rnd = Math.random}) {
     const out = [];
     // 조합끼리 겹치는 개수 제한을 단계적으로 풀면서 찾습니다
@@ -60,6 +88,7 @@ const Lotto = (() => {
         if (out.some(o => o.filter(n => s.includes(n) && !fixed.includes(n)).length > lap || o.join() === s.join())) continue;
         out.push(s);
       }
+    if (mode === 'wide') return widen(out, fixed, banned, s => rules.every(r => RULES[r](s)) && !past.has(s.join()), rnd);
     return out;
   }
   // 직전 n회 순위로 나눈 세 묶음이 다음 회차 번호를 평균 몇 개 맞혔나 (우연이면 2.00개)
@@ -77,6 +106,6 @@ const Lotto = (() => {
     for (const r of rows) for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const k = r[i] * 100 + r[j]; m.set(k, (m.get(k) || 0) + 1); }
     return [...m].map(([k, v]) => [Math.floor(k / 100), k % 100, v]).sort((a, b) => b[2] - a[2] || a[0] - b[0] || a[1] - b[1]);
   }
-  return {ALL, PATTERNS, RULES, sum, zone, counts, groups, generate, backtest, rank, pairs};
+  return {ALL, PATTERNS, RULES, sum, zone, counts, groups, generate, chance, backtest, rank, pairs};
 })();
 if (typeof module !== 'undefined') module.exports = Lotto;

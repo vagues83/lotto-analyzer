@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="11">
+<meta name="app-version" content="12">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -28,6 +28,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;padding:0}butto
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-radius:12px;padding:4px}.seg button{border-radius:9px;font-weight:600;font-size:14px;color:var(--soft);min-height:40px}
 .seg [aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #0000001f}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ways button{text-align:left;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);line-height:1.35}.ways b{display:block;font-size:15px}
+.ways button:first-child{grid-column:1/-1}.odds{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:2px 0 6px;border-radius:12px;background:var(--tint);line-height:1.4}.odds>b{font-size:22px;color:var(--blue);white-space:nowrap}
 .ways [aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--blue)}.ways [aria-pressed=true] b{color:var(--blue)}
 .go{width:100%;min-height:56px;border-radius:14px;background:var(--blue);color:#fff;font-size:18px;font-weight:700;margin-top:14px}.go:active{background:var(--deep)}.go:disabled{background:#c9ceda}
 .sub{width:100%;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700}
@@ -64,12 +65,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 <div class="wrap">
 <div class="card lift" id="last"></div>
 <div class="card"><div class="hd"><h2>번호 뽑기</h2><button data-act="settings" id="setBtn">상세 설정</button></div>
-<div class="seg" data-seg role="group" aria-label="분석 기간"></div>
 <div class="ways" id="ways" role="group" aria-label="뽑는 방법"></div>
+<div id="period" hidden><p class="s soft" style="margin:14px 0 8px">출현 횟수를 셀 기간</p><div class="seg" data-seg role="group" aria-label="분석 기간"></div></div>
 <p class="s soft" id="setInfo" style="margin-top:12px" hidden></p>
 <button class="go" data-act="make">번호 뽑기</button></div>
 <div class="card" id="picks"></div>
-<p class="s soft" style="padding:4px 4px 16px">어떤 방법으로 뽑아도 1등 확률은 한 장당 8,145,060분의 1로 같습니다. 재미로 즐기세요.</p>
+<p class="s soft" style="padding:4px 4px 16px">어떤 방법으로 뽑아도 1등 확률은 한 조합당 8,145,060분의 1로 같습니다. 당첨 기회 넓히기는 5등이 하나라도 나올 확률을 높이며, 평균으로 받는 돈은 늘지 않습니다.</p>
 </div></section>
 
 <section id="v-stat" hidden><div class="top"><div class="wrap"><h1>당첨번호 분석</h1><p class="s" id="range" style="color:#dbe5ff"></p></div></div>
@@ -109,7 +110,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 const $ = id => document.getElementById(id), L = Lotto, KEY = 'lotto-analyzer-1', WEEK = 6048e5;
 const raw = DRAWS.trim().split('\n').map(r => r.split(',').map(Number)), BUILT = raw.length;
 const P = [['1달', 4], ['2달', 9], ['3달', 13], ['6달', 26], ['1년', 52], ['전체', 0]];
-const MODES = {mix: ['골고루 섞기', '실제 당첨과 비슷하게'], hot: ['많이 나온 번호', '상위 15개에서'], cold: ['적게 나온 번호', '하위 15개에서'], any: ['완전 무작위', '45개 전체에서']};
+const MODES = {wide: ['당첨 기회 넓히기', '서로 덜 겹치게 뽑아 하나라도 당첨될 확률을 높입니다'], mix: ['골고루 섞기', '출현 횟수별로 고르게'], any: ['완전 무작위', '45개 전체에서']};
 const RULES = {sum: '합계 100~180', odd: '홀수 2~4개', zone: '번호대 3종 이상', run: '이웃한 번호 1쌍 이하'};
 const PNAME = {odd: '홀수 개수', high: '높은 번호', sum: '합계', run: '이웃한 번호', zone: '번호대', ac: 'AC값'};
 const PTEXT = {odd: '당첨번호 6개 중 홀수가 몇 개였는지', high: '23~45번이 몇 개였는지', sum: '6개를 모두 더한 값', run: '10, 11처럼 이어진 번호가 몇 쌍인지', zone: '1~10, 11~20 같은 번호대가 몇 종류인지', ac: '번호 간격이 얼마나 다양한지 (10이 가장 다양함)'};
@@ -117,7 +118,7 @@ const ARR = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9
 const APK = 'https://github.com/vagues83/lotto-analyzer/raw/main/lotto-qr.zip', VER = +document.querySelector('meta[name=app-version]').content;
 let NATIVE = +(navigator.userAgent.match(/LottoApp\/(\d+)/) || [0, 0])[1];
 const SAVE = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>', DEL = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
-let S = {n: 9, mode: 'mix', rules: ['sum', 'odd', 'zone', 'run'], games: 5, fixed: [], banned: [], out: [], sort: 'n', extra: [], saved: [], mine: []};
+let S = {n: 9, mode: 'wide', rules: ['sum', 'odd', 'zone', 'run'], games: 5, fixed: [], banned: [], out: [], sort: 'n', extra: [], saved: [], mine: []};
 let D, nums, win, G, tab = 'home', pat = 'odd', all = false, shown = 20, tmp = [], undo = null, timer = 0, synced = 0, sheetDone = null, opener = null, checked = false, round = 0, added = 0, seen = 0;
 const ball = (n, i = 0, off = false) => `<span class="ball z${L.zone(n)}${off ? ' off' : ''}" style="--i:${i}">${n}</span>`;
 const six = (a, k = 0, hit = null) => `<span class="six">${a.map((n, i) => ball(n, k + i, hit && !hit.includes(n))).join('')}</span>`;
@@ -157,9 +158,13 @@ function home() {
   const t = [S.fixed.length && '고정 ' + S.fixed.join(', '), S.banned.length && '제외 ' + S.banned.join(', '), on && `조건 ${on}개 꺼짐`].filter(Boolean).join(' · ');
   $('setInfo').textContent = t; $('setInfo').hidden = !t;
 }
+const period = () => { $('period').hidden = S.mode !== 'mix'; };
+// 화면을 다시 그릴 때마다 세지 않게 마지막 결과를 기억합니다
+let oddsKey = '', oddsVal = 0;
+const anyWin = () => { const k = S.out.join('/'); if (k !== oddsKey) { oddsKey = k; oddsVal = L.chance(S.out); } return oddsVal; };
 function picks(pop) {
   const r = nextRound();
-  $('picks').innerHTML = `<div class="hd"><h2>뽑은 번호</h2><span class="s soft">${S.out.length}조합</span></div><div class="${pop ? 'pop' : ''}">${S.out.map((s, i) => { const k = S.saved.some(x => x.r === r && same(x.s, s)); return `<div class="game"><span class="b">${'ABCDEFGHIJ'[i]}</span>${six(s, i * 6)}<button class="ic" data-act="keep" data-i="${i}" aria-pressed="${k}" aria-label="${'ABCDEFGHIJ'[i]} 조합 저장">${SAVE}</button></div>`; }).join('')}</div>${S.out.length < S.games ? '<p class="s" style="color:var(--red)">조건에 맞는 조합이 부족합니다. 상세 설정에서 고정·제외 번호나 조건을 줄여 보세요.</p>' : ''}<div class="two"><button class="sub" data-act="copy">복사하기</button><button class="sub" data-act="keepAll">모두 저장</button></div>`;
+  $('picks').innerHTML = `<div class="hd"><h2>뽑은 번호</h2><span class="s soft">${S.out.length}조합</span></div>${S.out.length ? `<div class="odds"><span>하나라도 당첨될 확률<br><span class="s soft">5등 이상, 대부분 5등(5,000원)입니다</span></span><b>${(anyWin() * 100).toFixed(1)}%</b></div>` : ''}<div class="${pop ? 'pop' : ''}">${S.out.map((s, i) => { const k = S.saved.some(x => x.r === r && same(x.s, s)); return `<div class="game"><span class="b">${'ABCDEFGHIJKLMNOPQRST'[i]}</span>${six(s, i * (S.out.length > 10 ? 1 : 6))}<button class="ic" data-act="keep" data-i="${i}" aria-pressed="${k}" aria-label="${'ABCDEFGHIJKLMNOPQRST'[i]} 조합 저장">${SAVE}</button></div>`; }).join('')}</div>${S.out.length < S.games ? '<p class="s" style="color:var(--red)">조건에 맞는 조합이 부족합니다. 상세 설정에서 고정·제외 번호나 조건을 줄여 보세요.</p>' : ''}<div class="two"><button class="sub" data-act="copy">복사하기</button><button class="sub" data-act="keepAll">모두 저장</button></div>`;
 }
 function make(pop) {
   S.out = L.generate({mode: S.mode, g: G.g, fixed: S.fixed, banned: S.banned, rules: S.rules, games: S.games, past: new Set(nums.map(r => r.join()))});
@@ -219,8 +224,8 @@ const WHY = [
   ['번호대', '1~10, 11~20, 21~30, 31~40, 41~45 중 몇 곳에서 번호가 나왔는지 봅니다.', '3, 8, 15, 22, 31, 40은 네 곳에서 나와 4종입니다.'],
   ['AC값', '두 번호씩 짝지어 뺀 값이 얼마나 다양한지 나타냅니다. 서로 다른 차이의 개수에서 5를 뺍니다. 0~10 사이이고, 클수록 간격이 불규칙합니다.', '1, 2, 3, 4, 5, 6은 0으로 가장 낮습니다.'],
   ['함께 나온 번호', '같은 회차에 나란히 나온 두 번호를 셉니다.', '짝이 990가지나 되어, 짧은 기간에는 한두 번 겹친 것도 1위가 됩니다.'],
-  ['번호 뽑는 방법', '고른 기간의 출현 순위로 번호를 15개씩 많이, 보통, 적게로 나눕니다. 골고루 섞기는 세 묶음에서 2개씩 뽑습니다.', '상세 설정의 조건에 맞지 않거나 역대 1등과 똑같은 조합은 다시 뽑습니다.']];
-function help() { sheet(HEAD('분석 방법 쉽게 보기') + '<p class="ex b" style="background:#fff0d9;color:#7a4200;margin-bottom:14px">추첨은 매번 새로 하는 무작위라, 어떤 분석으로도 당첨 확률은 높아지지 않습니다. 번호 고르는 재미로 보세요.</p>' + WHY.map(([t, a, b]) => `<div class="why"><h3>${t}</h3><p>${a}</p><p class="ex">${b}</p></div>`).join('') + '<button class="go" data-act="close">확인</button>'); }
+  ['번호 뽑는 방법', '당첨 기회 넓히기는 조합끼리 같은 번호가 덜 겹치게 뽑습니다. 여러 조합이 한꺼번에 빗나가는 일이 줄어듭니다. 골고루 섞기는 고른 기간에 많이, 보통, 적게 나온 번호를 2개씩 뽑습니다.', '10조합이면 하나라도 당첨될 확률이 따로따로 무작위로 뽑을 때 약 21%, 넓히기는 약 23%입니다. 상세 설정의 조건에 맞지 않거나 역대 1등과 똑같은 조합은 다시 뽑습니다.']];
+function help() { sheet(HEAD('분석 방법 쉽게 보기') + '<p class="ex b" style="background:#fff0d9;color:#7a4200;margin-bottom:14px">추첨은 매번 새로 하는 무작위라, 어떤 분석으로도 1등 확률은 높아지지 않습니다. 번호 고르는 재미로 보세요.</p>' + WHY.map(([t, a, b]) => `<div class="why"><h3>${t}</h3><p>${a}</p><p class="ex">${b}</p></div>`).join('') + '<button class="go" data-act="close">확인</button>'); }
 function recs() {
   const q = +$('find').value, list = q ? (q >= 1 && q <= D.length ? [q - 1] : []) : Array.from({length: Math.min(shown, D.length)}, (_, i) => D.length - 1 - i);
   $('recSub').textContent = `1회부터 ${D.length}회까지 모두 있습니다`;
@@ -256,7 +261,7 @@ function my() {
 }
 function draw() { document.querySelectorAll('[data-seg]').forEach(b => { b.innerHTML = P.map(([t, n]) => `<button data-act="n" data-k="${n}">${t}</button>`).join(''); press(b, 'k', S.n); });
   $('ways').innerHTML = Object.entries(MODES).map(([k, v]) => `<button data-act="mode" data-k="${k}" aria-pressed="${S.mode === k}"><b>${v[0]}</b><span class="s soft">${v[1]}</span></button>`).join('');
-  home(); stat(); }
+  period(); home(); stat(); }
 const full = () => { calc(); draw(); picks(); test(); recs(); wins(); my(); };
 function show(t) { tab = t; for (const x of ['home', 'stat', 'rec', 'my']) $('v-' + x).hidden = x !== t; document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === t)); if (t === 'my') my(); if (t === 'home') { home(); picks(); } scrollTo(0, 0); }
 
@@ -264,7 +269,7 @@ function sheet(html, done) { opener = document.activeElement; $('toast').hidden 
 function close() { if ($('sheet').hidden) return; $('sheet').hidden = true; document.body.style.overflow = ''; const f = sheetDone; sheetDone = null; f?.(); opener?.isConnected && opener.focus({preventScroll: true}); }
 const HEAD = t => `<div class="hd"><h2>${t}</h2><button data-act="close">닫기</button></div>`;
 function settings() {
-  const body = () => HEAD('상세 설정') + `<p class="s soft">번호를 한 번 누르면 <b style="color:var(--blue)">고정</b>, 두 번 누르면 <b style="color:var(--red)">제외</b>, 세 번 누르면 해제됩니다.</p><div class="pad">${L.ALL.map(n => `<button data-act="lock" data-k="${n}" class="${S.fixed.includes(n) ? 'on' : S.banned.includes(n) ? 'no' : ''}" aria-label="${n}번${S.fixed.includes(n) ? ' 고정' : S.banned.includes(n) ? ' 제외' : ''}">${n}</button>`).join('')}</div><button class="sub" data-act="unlock" style="margin-bottom:18px">고정·제외 모두 해제</button><p class="b" style="margin-bottom:8px">조합 수</p><div class="seg" style="margin-bottom:18px">${[1, 3, 5, 10].map(n => `<button data-act="games" data-k="${n}" aria-pressed="${S.games === n}">${n}개</button>`).join('')}</div>${Object.entries(RULES).map(([k, t]) => `<button class="sw" role="switch" data-act="rule" data-k="${k}" aria-checked="${S.rules.includes(k)}"><span><b>${t}</b><br><span class="s soft">역대 당첨번호의 ${pct(nums.filter(L.RULES[k]).length / nums.length)}</span></span><i></i></button>`).join('')}<button class="go" data-act="close">적용하고 뽑기</button>`;
+  const body = () => HEAD('상세 설정') + `<p class="s soft">번호를 한 번 누르면 <b style="color:var(--blue)">고정</b>, 두 번 누르면 <b style="color:var(--red)">제외</b>, 세 번 누르면 해제됩니다.</p><div class="pad">${L.ALL.map(n => `<button data-act="lock" data-k="${n}" class="${S.fixed.includes(n) ? 'on' : S.banned.includes(n) ? 'no' : ''}" aria-label="${n}번${S.fixed.includes(n) ? ' 고정' : S.banned.includes(n) ? ' 제외' : ''}">${n}</button>`).join('')}</div><button class="sub" data-act="unlock" style="margin-bottom:18px">고정·제외 모두 해제</button><p class="b" style="margin-bottom:8px">조합 수</p><div class="seg" style="margin-bottom:18px">${[1, 5, 10, 20].map(n => `<button data-act="games" data-k="${n}" aria-pressed="${S.games === n}">${n}개</button>`).join('')}</div>${Object.entries(RULES).map(([k, t]) => `<button class="sw" role="switch" data-act="rule" data-k="${k}" aria-checked="${S.rules.includes(k)}"><span><b>${t}</b><br><span class="s soft">역대 당첨번호의 ${pct(nums.filter(L.RULES[k]).length / nums.length)}</span></span><i></i></button>`).join('')}<button class="go" data-act="close">적용하고 뽑기</button>`;
   settings.body = body; sheet(body(), () => make(true));
 }
 const reset = () => { const t = $('sheetBody').scrollTop, a = document.activeElement?.dataset; $('sheetBody').innerHTML = settings.body(); $('sheetBody').scrollTop = t; if (a?.act) $('sheetBody').querySelector(`[data-act="${a.act}"]${a.k ? `[data-k="${a.k}"]` : ''}`)?.focus({preventScroll: true}); };
@@ -326,7 +331,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['뒤로가기를 누르면 이전 화면으로 돌아갑니다', '첫 화면에서 두 번 연속 누르면 앱이 닫힙니다'];
+const NEWS = ['새 뽑기 방법: 당첨 기회 넓히기 (조합끼리 덜 겹치게)', '뽑은 조합이 하나라도 당첨될 확률을 계산해 보여 줍니다', '조합을 20개까지 뽑을 수 있습니다', '불리한 많이·적게 나온 번호 뽑기는 뺐습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
@@ -337,8 +342,8 @@ window.goBack = () => { if (!$('sheet').hidden) { close(); return true; } const 
 function keep(list) { const r = nextRound(), before = [...S.saved]; let k = 0; list.forEach(s => { if (!S.saved.some(x => x.r === r && same(x.s, s))) { S.saved.push({s, r}); k++; } }); save(); picks(); my(); toast(k ? `${r}회 번호로 ${k}조합 저장했습니다` : '이미 저장한 번호입니다', k ? () => { S.saved = before; } : null); }
 const ACT = {
   make: () => { make(true); $('picks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center'}); },
-  n: b => { S.n = +b.dataset.k; calc(); document.querySelectorAll('[data-seg]').forEach(x => press(x, 'k', S.n)); stat(); make(true); },
-  mode: b => { S.mode = b.dataset.k; press($('ways'), 'k', S.mode); make(true); },
+  n: b => { S.n = +b.dataset.k; calc(); document.querySelectorAll('[data-seg]').forEach(x => press(x, 'k', S.n)); stat(); if (S.mode === 'mix') make(true); },
+  mode: b => { S.mode = b.dataset.k; press($('ways'), 'k', S.mode); period(); make(true); },
   settings, close, help, scan, rounds,
   turn: b => { const k = b.dataset.k; seen = Math.min(Math.max((seen || D.length) + +k, 1), D.length); if (seen === D.length) seen = 0; home(); const n = $('last').querySelector(`[data-act=turn][data-k="${k}"]`); (n.disabled ? $('last').querySelector('[data-act=rounds]') : n).focus({preventScroll: true}); },
   pickRound: b => { seen = +b.dataset.k === D.length ? 0 : +b.dataset.k; home(); close(); $('last').querySelector('[data-act=rounds]').focus({preventScroll: true}); }, prizes: b => prizes(+b.dataset.i), apply: () => location.reload(), detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
@@ -392,6 +397,9 @@ setInterval(() => { if (!document.hidden && tab === 'home') home(); }, 30000);
 let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
 S = {...S, ...(old || {})};
 if (!P.some(p => p[1] === S.n)) S.n = 9;
+// 버전 12: 뽑기 방법을 '당첨 기회 넓히기'로 한 번 바꿉니다
+if (old && !old.wide) { S.mode = 'wide'; S.out = []; }
+S.wide = 1; if (!MODES[S.mode]) S.mode = 'wide'; if (![1, 5, 10, 20].includes(S.games)) S.games = 5;
 // 새 버전에 이미 들어온 회차는 따로 받아 둔 목록에서 뺍니다
 S.extra = S.extra.slice(Math.max(0, BUILT - (S.built || BUILT))); S.built = BUILT;
 calc();
