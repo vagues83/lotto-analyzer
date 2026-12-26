@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="7">
+<meta name="app-version" content="8">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -53,6 +53,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 @media(max-width:350px){.card{padding:18px 14px}.chips{margin-inline:-14px;padding-inline:14px}#my .ball{font-size:13px}}
 .help{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}.pt{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:0;align-items:center;text-align:left}.pt span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;color:#454c5a}.pt em{font-style:normal;font-size:13px;font-weight:700;color:var(--blue);margin-left:auto}.why{padding:14px 0;border-top:1px solid var(--line)}.why h3{margin:0 0 4px;font-size:16px;font-weight:700}.why p+p{margin-top:6px}.ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}.fact{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.fact>span:last-child{text-align:right;flex:none}
 .qr{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}.qr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#notice a,#notice button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:14px;padding:8px 16px;border-radius:12px;background:#ffe08a;color:#3d2c00;font-weight:700;text-align:left;text-decoration:none}button.duo{width:100%;text-align:left;border-radius:0;padding-bottom:0;align-items:center;grid-template-columns:auto 1fr 20px;gap:12px 24px}.arr{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.more1{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}.cam{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#10131a}.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam::after{content:"";position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 400px #0005}
+.nav2{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin:-8px -8px 12px}.nav2 button{display:grid;place-items:center;min-height:52px;border-radius:12px;line-height:1.35}.nav2 button:disabled{opacity:.22}.nav2 button:active{background:var(--bg)}.nav2 .arr{width:24px;height:24px}.nav2 h2{display:flex;align-items:center;gap:4px}.nav2 h2 .arr{width:18px;height:18px}.list{height:min(62vh,520px);overflow-y:auto;overscroll-behavior:contain;margin:0 -18px -18px;border-top:1px solid var(--line)}.list>button{display:grid;grid-template-columns:78px 86px minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:62px;padding:8px 18px;text-align:left;line-height:1.35;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 62px}.list>button>span:last-child{text-align:right}.list [aria-current]{background:var(--tint)}.list [aria-current]>b{color:var(--blue)}
 .prize{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff0d9;color:#7a4200;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.prize span{font-weight:700}.mine{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:0 14px;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700;text-align:left}.mine.win{background:#fff0d9;color:#7a4200}.step{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--bg);border-radius:12px;text-align:center;font-weight:700;margin:12px 0 0}.step button{font-size:22px;min-height:48px}.step button:disabled{opacity:.3}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.12)}}.pop .ball{animation:pop .32s backwards;animation-delay:calc(var(--i)*28ms)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -116,7 +117,7 @@ const ARR = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9
 const APK = 'https://github.com/vagues83/lotto-analyzer/raw/main/lotto-analyzer.apk', NATIVE = +(navigator.userAgent.match(/LottoApp\/(\d+)/) || [0, 0])[1], VER = +document.querySelector('meta[name=app-version]').content;
 const SAVE = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>', DEL = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
 let S = {n: 9, mode: 'mix', rules: ['sum', 'odd', 'zone', 'run'], games: 5, fixed: [], banned: [], out: [], sort: 'n', extra: [], saved: [], mine: []};
-let D, nums, win, G, tab = 'home', pat = 'odd', all = false, shown = 20, tmp = [], undo = null, timer = 0, synced = 0, sheetDone = null, opener = null, checked = false, round = 0, added = 0;
+let D, nums, win, G, tab = 'home', pat = 'odd', all = false, shown = 20, tmp = [], undo = null, timer = 0, synced = 0, sheetDone = null, opener = null, checked = false, round = 0, added = 0, seen = 0;
 const ball = (n, i = 0, off = false) => `<span class="ball z${L.zone(n)}${off ? ' off' : ''}" style="--i:${i}">${n}</span>`;
 const six = (a, k = 0, hit = null) => `<span class="six">${a.map((n, i) => ball(n, k + i, hit && !hit.includes(n))).join('')}</span>`;
 const pct = x => (x * 100).toFixed(x < .1 && x > 0 ? 1 : 0) + '%', fmt = n => n.toLocaleString('ko-KR');
@@ -137,13 +138,19 @@ function toast(t, back) {
   undo = back || null; $('toast').firstElementChild.textContent = t; $('toast').lastElementChild.hidden = !back; $('toast').hidden = false;
   clearTimeout(timer); timer = setTimeout(() => { $('toast').hidden = true; }, back ? 5000 : 2200);
 }
+const ago = n => n ? n + '주 전' : '최신 회차';
+function rounds() {
+  const now = seen && seen < D.length ? seen : D.length;
+  sheet(HEAD('회차 고르기') + `<div class="list" id="list">${D.map((x, i) => [x, i + 1]).reverse().map(([x, n]) => `<button data-act="pickRound" data-k="${n}" ${n === now ? 'aria-current="true"' : ''}><b>${ago(D.length - n)}</b><span><b>${n}회</b><br><span class="s soft">${day(n - 1)}</span></span><span class="s">${x.slice(0, 6).join(', ')}</span></button>`).join('')}</div>`);
+  const b = $('list').querySelector('[aria-current]'); $('list').scrollTop = b.offsetTop - $('list').offsetTop - 120; b.focus({preventScroll: true});
+}
 function home() {
   const r = nextRound(), at = Date.UTC(2002, 11, 7 + (r - 1) * 7, 11), left = at - Date.now(), d = date(r - 1), h = Math.floor(left / 36e5);
   $('nextDate').textContent = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 토요일 추첨`;
   $('nextTitle').textContent = `제${r}회`;
   $('nextWhen').textContent = '판매 마감까지 ' + (h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간` : `${h}시간 ${Math.floor(left % 36e5 / 6e4)}분`);
-  const x = D.at(-1), i = D.length;
-  $('last').innerHTML = `<div class="hd"><h2>${i}회 당첨번호</h2><span class="s soft">${day(i - 1)}</span></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div>${x[7] > 0 ? `<button class="duo" data-act="prizes" data-i="${i - 1}" aria-label="${i}회 등수별 인원과 당첨금 보기"><span class="s soft">1등 당첨자<b style="color:var(--ink)">${x[7]}명</b></span><span class="s soft">1인당 당첨금<b style="color:var(--ink)">${fmt(x[8])}원</b></span>${ARR}</button>` : ''}`;
+  const i = seen && seen < D.length ? seen : D.length, x = D[i - 1];
+  $('last').innerHTML = `<div class="nav2"><button data-act="turn" data-k="-1" aria-label="이전 회차" ${i <= 1 ? 'disabled' : ''}><svg class="arr" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-act="rounds" aria-label="${i}회, 다른 회차 고르기"><h2>${i}회 당첨번호<svg class="arr" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></h2><span class="s soft">${day(i - 1)} · ${ago(D.length - i)}</span></button><button data-act="turn" data-k="1" aria-label="다음 회차" ${i >= D.length ? 'disabled' : ''}>${ARR}</button></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div>${x[7] > 0 ? `<button class="duo" data-act="prizes" data-i="${i - 1}" aria-label="${i}회 등수별 인원과 당첨금 보기"><span class="s soft">1등 당첨자<b style="color:var(--ink)">${x[7]}명</b></span><span class="s soft">1인당 당첨금<b style="color:var(--ink)">${fmt(x[8])}원</b></span>${ARR}</button>` : ''}`;
   const w = result(i); if (w?.n) $('last').innerHTML += `<button class="mine ${w.hit ? 'win' : ''}" data-tab="my"><span>${w.hit ? `내 번호 당첨! ${w.text}` : `내 번호 ${w.n}조합, 당첨 없음`}</span><span>보기</span></button>`;
   const on = Object.keys(RULES).filter(k => !S.rules.includes(k)).length;
   const t = [S.fixed.length && '고정 ' + S.fixed.join(', '), S.banned.length && '제외 ' + S.banned.join(', '), on && `조건 ${on}개 꺼짐`].filter(Boolean).join(' · ');
@@ -314,7 +321,7 @@ async function news() {
     for (let k = 0; k < 20; k++) { const n = +(await (await fetch('/saved', {cache: 'no-store'})).text()); if (n > VER) { put(`<button data-act="apply"><span>업데이트되었습니다<br>다시 실행해 주세요</span>${ARR}</button>`); return; } await new Promise(f => setTimeout(f, 3000)); }
   } catch {}
 }
-const NEWS = ['용지의 QR코드를 찍으면 몇 등인지 바로 알려 줍니다', '당첨금 옆 화살표를 누르면 1~5등 인원과 금액이 나옵니다', '새 버전이 나오면 첫 화면에서 알려 줍니다'];
+const NEWS = ['첫 화면 당첨번호 양옆 화살표로 회차를 넘겨 볼 수 있습니다', '회차를 누르면 1주 전, 2주 전처럼 목록에서 고를 수 있습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 window.goBack = () => { if (!$('sheet').hidden) { close(); return true; } if (tab !== 'home') { show('home'); return true; } return false; };
 function keep(list) { const r = nextRound(), before = [...S.saved]; let k = 0; list.forEach(s => { if (!S.saved.some(x => x.r === r && same(x.s, s))) { S.saved.push({s, r}); k++; } }); save(); picks(); my(); toast(k ? `${r}회 번호로 ${k}조합 저장했습니다` : '이미 저장한 번호입니다', k ? () => { S.saved = before; } : null); }
@@ -322,7 +329,9 @@ const ACT = {
   make: () => { make(true); $('picks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center'}); },
   n: b => { S.n = +b.dataset.k; calc(); document.querySelectorAll('[data-seg]').forEach(x => press(x, 'k', S.n)); stat(); make(true); },
   mode: b => { S.mode = b.dataset.k; press($('ways'), 'k', S.mode); make(true); },
-  settings, close, help, scan, prizes: b => prizes(+b.dataset.i), apply: () => location.reload(), detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
+  settings, close, help, scan, rounds,
+  turn: b => { const k = b.dataset.k; seen = Math.min(Math.max((seen || D.length) + +k, 1), D.length); if (seen === D.length) seen = 0; home(); const n = $('last').querySelector(`[data-act=turn][data-k="${k}"]`); (n.disabled ? $('last').querySelector('[data-act=rounds]') : n).focus({preventScroll: true}); },
+  pickRound: b => { seen = +b.dataset.k === D.length ? 0 : +b.dataset.k; home(); close(); $('last').querySelector('[data-act=rounds]').focus({preventScroll: true}); }, prizes: b => prizes(+b.dataset.i), apply: () => location.reload(), detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
   lock: b => { const n = +b.dataset.k; if (S.fixed.includes(n)) { S.fixed = S.fixed.filter(x => x !== n); S.banned.push(n); } else if (S.banned.includes(n)) S.banned = S.banned.filter(x => x !== n); else if (S.fixed.length < 5) S.fixed.push(n); else { S.banned.push(n); toast('고정은 5개까지라 제외로 넣었습니다'); } S.fixed.sort((a, c) => a - c); S.banned.sort((a, c) => a - c); reset(); },
   unlock: () => { S.fixed = []; S.banned = []; reset(); }, games: b => { S.games = +b.dataset.k; reset(); },
   rule: b => { const k = b.dataset.k; S.rules = S.rules.includes(k) ? S.rules.filter(x => x !== k) : [...S.rules, k]; b.setAttribute('aria-checked', S.rules.includes(k)); },
@@ -362,7 +371,7 @@ async function sync() {
       if (x.draw_no !== no || !valid([...x.numbers, x.bonus_no], 7)) throw Error('형식');
       S.extra[no - BUILT - 1] = [...[...x.numbers].sort((a, b) => a - b), x.bonus_no, v.winners ?? -1, v.prize || 0, w.auto || 0, w.semi_auto || 0, w.manual || 0, ...[1, 2, 3, 4].flatMap(j => [x.divisions?.[j]?.winners || 0, x.divisions?.[j]?.prize || 0])].map(Number); k++;
     }
-    if (k) { save(); full(); }
+    if (k) { seen = 0; save(); full(); }
     msg.textContent = '최신 자료';
   } catch { msg.textContent = `오프라인 · ${D.length}회까지`; synced = 0; }
   checked = true; recs();
