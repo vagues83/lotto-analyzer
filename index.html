@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="14">
+<meta name="app-version" content="15">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -287,19 +287,21 @@ function ticket(text) {
   return list.length && r >= 1 && r <= nextRound() + 1 ? {r, list, id: m[1] + '-' + m[3]} : null;
 }
 // QR 읽기 엔진. jsQR은 점으로 찍힌 인쇄나 연한 인쇄를 못 읽어 ZXing을 씁니다. 오래된 휴대폰에서 ZXing을 못 켜면 jsQR로 읽습니다
-let engine = null;
+let engine = null, blurry = false;
 const reader = () => engine = engine || (async () => {
   const gz = new Blob([Uint8Array.from(atob(ZXDATA), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
   await ZXingWASM.prepareZXingModule({overrides: {wasmBinary: await new Response(gz).arrayBuffer()}, fireImmediately: true}); return true;
 })().catch(() => false);
 async function read(img, zx) {
   if (!zx) return jsQR(img.data, img.width, img.height, {inversionAttempts: 'dontInvert'})?.data;
-  const all = (await ZXingWASM.readBarcodes(img, {formats: ['QRCode'], tryDenoise: true})).map(q => q.text).filter(Boolean);
+  const found = (await ZXingWASM.readBarcodes(img, {formats: ['QRCode'], tryDenoise: true, returnErrors: true}));
+  if (found.some(q => !q.isValid && q.symbol?.width > 30)) blurry = true; // 자리는 찾았는데 점이 뭉개져 내용을 못 읽음
+  const all = found.filter(q => q.isValid).map(q => q.text).filter(Boolean);
   return all.find(ticket) || all[0]; // 용지에 QR이 여러 개면 번호가 든 것을 고릅니다
 }
 async function scan() {
   if (!NATIVE) { sheet(HEAD('QR코드로 확인') + `<p>QR 확인은 카메라를 쓰기 때문에 <b>앱을 한 번만 새로 설치</b>해야 합니다. 지금 앱 위에 그대로 설치되고, 저장한 번호는 남습니다.</p><a class="go" style="display:grid;place-items:center;text-decoration:none" href="${APK}">새 앱 내려받기</a><p class="s soft" style="margin-top:12px">설치 전에는 휴대폰 기본 카메라로 용지의 QR코드를 찍어도 동행복권에서 결과를 볼 수 있습니다.</p>`); return; }
-  let stream = null, on = true, last = '', time = 0, total = 0, turn = 0, crop = 1, zoom = 2, light = false, cams = [], cam = 0, begun = 0, tip = 0;
+  let stream = null, on = true, last = '', time = 0, total = 0, turn = 0, crop = 1, zoom = 2, light = false, cams = [], cam = 0, begun = 0, tip = 0, shot = 0, miss = 0, photo = ''; blurry = false;
   const stop = () => { on = false; clearTimeout(time); stream?.getTracks().forEach(t => t.stop()); document.removeEventListener('visibilitychange', hide); picks(); my(); home(); }, hide = () => { if (document.hidden) close(); };
   sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><div class="camtool" id="camTool"></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요. 한 뼘쯤 떨어져서 비춰야 선명합니다.</p><button class="go" data-act="close" style="margin-top:8px">결과 보기</button><a class="sub" id="official" hidden style="display:grid;place-items:center;text-decoration:none;margin-top:8px">동행복권 공식 결과 보기</a>', stop);
   const say = t => { if (on) $('camMsg').textContent = t; };
@@ -314,9 +316,9 @@ async function scan() {
   const tools = () => { if (on) $('camTool').innerHTML = `<button class="sub" data-cam="zoom">확대 ${zoom}배</button>` + (can().torch ? `<button class="sub" data-cam="light" aria-pressed="${light}">조명 ${light ? '끄기' : '켜기'}</button>` : '') + (cams.length > 1 ? '<button class="sub" data-cam="swap">카메라 바꾸기</button>' : ''); };
   const open = async id => {
     stream?.getTracks().forEach(t => t.stop()); stream = null; light = false;
-    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {...(id ? {deviceId: {exact: id}} : {facingMode: 'environment'}), width: {ideal: 1920}, height: {ideal: 1080}}});
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {...(id ? {deviceId: {exact: id}} : {facingMode: 'environment'}), width: {ideal: 3840}, height: {ideal: 2160}}});
     if (!on) { s.getTracks().forEach(t => t.stop()); return; }
-    stream = s; begun = Date.now(); v.srcObject = s; v.play().catch(() => {});
+    stream = s; begun = shot = Date.now(); miss = 0; v.srcObject = s; v.play().catch(() => {});
     if (can().focusMode?.includes('continuous')) set({focusMode: 'continuous'}).catch(() => {});
     await magnify();
   };
@@ -340,15 +342,42 @@ async function scan() {
     } catch (e) { if (k === 'swap') fail(e); }
     busy = false; tools();
   };
+  // 화면을 누르면 그 자리에 초점을 다시 맞춥니다
+  v.parentElement.onclick = async e => {
+    const m = can().focusMode || [], b = v.parentElement.getBoundingClientRect(), W = v.videoWidth, H = v.videoHeight, n = Math.min(W, H) / crop;
+    const at = {x: .5 + ((e.clientX - b.left) / b.width - .5) * n / W, y: .5 + ((e.clientY - b.top) / b.height - .5) * n / H};
+    try { if (m.includes('single-shot')) await set({pointsOfInterest: [at], focusMode: 'single-shot'}); else if (m.includes('continuous')) await set({pointsOfInterest: [at], focusMode: 'continuous'}); } catch {}
+  };
+  // 카메라 영상은 휴대폰이 잡티를 지우면서 작은 QR의 점을 뭉갭니다. 그래서 2초 넘게 못 읽으면 고화질 사진을 찍어 읽습니다
+  const snap = async () => {
+    const ic = new ImageCapture(track()), cap = await ic.getPhotoCapabilities().catch(() => null), o = {}, big = r => Math.min(r.max, 4096);
+    if (cap?.imageWidth?.max) { o.imageWidth = big(cap.imageWidth); o.imageHeight = big(cap.imageHeight); }
+    const late = new Promise((_, no) => setTimeout(no, 6000)), i = await createImageBitmap(await Promise.race([ic.takePhoto(o), late]));
+    try {
+      photo = `${i.width}x${i.height}`;
+      for (const k of [1 / crop, .6 / crop, 1]) {
+        if (!on) return;
+        const n = Math.min(i.width, i.height) * k, s = Math.min(1800, Math.round(n)); c.width = c.height = s;
+        x.drawImage(i, (i.width - n) / 2, (i.height - n) / 2, n, n, 0, 0, s, s);
+        const q = await read(x.getImageData(0, 0, s, s), zx); if (q) return q;
+      }
+    } finally { i.close(); }
+  };
   const zx = await reader(); if (!on) return;
   const look = async () => {
     if (!on) return;
     if (v.videoWidth) try {
       // 보이는 네모, 그 가운데, 카메라 전체를 번갈아 읽습니다. 작은 QR은 가운데를 키워야 하고 큰 QR은 전체가 들어와야 읽힙니다
-      const n = Math.min(v.videoWidth, v.videoHeight) * [1 / crop, .5 / crop, 1, .7][turn++ % 4], o = zx ? Math.min(1080, Math.round(n)) : 640;
+      const n = Math.min(v.videoWidth, v.videoHeight) * [1 / crop, .5 / crop, 1, .7][turn++ % 4], o = zx ? Math.min(1440, Math.round(n)) : 640;
       if (c.width !== o) c.width = c.height = o;
       x.drawImage(v, (v.videoWidth - n) / 2, (v.videoHeight - n) / 2, n, n, 0, 0, o, o);
-      const q = await read(x.getImageData(0, 0, o, o), zx); if (!on) return;
+      let q = await read(x.getImageData(0, 0, o, o), zx); if (!on) return;
+      if (q) shot = Date.now();
+      else if (!busy && miss < 3 && window.ImageCapture && Date.now() - shot > 2000) {
+        busy = true; if (!last && !tip) say('사진을 찍어 읽고 있습니다. 잠시 그대로 들고 계세요.');
+        try { q = await snap(); miss = 0; } catch { miss++; } finally { busy = false; shot = Date.now(); }
+        if (!on) return;
+      }
       if (q && q !== last) {
         last = q; const t = ticket(q); if (t) { $('official').href = q; $('official').hidden = false; }
         if (!t) say(`로또 6/45 용지의 QR코드가 아닙니다. 읽은 내용: ${q.slice(0, 60)}`);
@@ -360,7 +389,7 @@ async function scan() {
         }
       }
     } catch {}
-    if (!last && !tip && stream && Date.now() - begun > 8000) { tip = 1; say(v.videoWidth ? '아직 읽지 못했습니다. 용지를 펴고 조금 더 떨어져 보세요. 흐리면 확대나 카메라 바꾸기를 눌러 주세요.' + ` (${zx ? 'ZX' : 'JS'} ${v.videoWidth}x${v.videoHeight})` : '카메라 화면이 나오지 않습니다. 닫고 다시 열어 주세요.'); }
+    if (!last && !tip && stream && Date.now() - begun > 8000) { tip = 1; say(v.videoWidth ? (blurry ? 'QR은 찾았는데 흐려서 읽지 못했습니다. 화면의 QR을 눌러 초점을 맞추고, 조명을 켜거나 조금 더 떨어져 보세요.' : '아직 읽지 못했습니다. 용지를 펴고 QR을 네모 안에 맞춰 주세요. 흐리면 화면을 눌러 초점을 맞춰 주세요.') + ` (${zx ? 'ZX' : 'JS'} ${v.videoWidth}x${v.videoHeight}, 사진 ${photo || (window.ImageCapture ? '실패' : '없음')})` : '카메라 화면이 나오지 않습니다. 닫고 다시 열어 주세요.'); }
     time = setTimeout(look, 120);
   };
   look();
@@ -380,7 +409,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['QR 읽기를 새로 바꿨습니다. 점으로 찍히거나 연하게 인쇄된 QR코드도 읽습니다'];
+const NEWS = ['QR을 고화질 사진으로 찍어 읽습니다. 화면을 누르면 초점을 다시 맞춥니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
