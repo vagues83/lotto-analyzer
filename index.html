@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="15">
+<meta name="app-version" content="16">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 </div></section>
 
 <section id="v-my" hidden><div class="top"><div class="wrap"><h1>당첨 확인</h1><p class="s" id="mySub" style="color:#dbe5ff"></p></div></div>
-<div class="wrap" style="padding-top:12px"><button class="go qr" data-act="scan"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M8 8h3v3H8zM13 13h3v3h-3zM14 8h2M8 14v2"/></svg>QR코드로 확인</button><button class="sub" data-act="add" style="margin:8px 0 12px;background:#fff">번호 직접 입력</button><div id="my"></div><p class="s soft" style="padding:4px 4px 16px">당첨금은 세금을 떼기 전 금액입니다. 실제 당첨 여부는 용지의 QR코드나 <a href="https://www.dhlottery.co.kr/" style="color:inherit">동행복권</a>에서 꼭 확인하세요.</p></div></section>
+<div class="wrap" style="padding-top:12px"><button class="go qr" data-act="scan"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M8 8h3v3H8zM13 13h3v3h-3zM14 8h2M8 14v2"/></svg>QR코드로 확인</button><button class="sub" data-act="add" style="margin:8px 0 12px;background:#fff">번호 직접 입력</button><a class="sub" href="https://www.dhlottery.co.kr/" style="display:grid;place-items:center;text-decoration:none;margin:0 0 12px;background:#fff">동행복권에서 확인</a><div id="my"></div><p class="s soft" style="padding:4px 4px 16px">당첨금은 세금을 떼기 전 금액입니다. 실제 당첨 여부는 용지의 QR코드나 <a href="https://www.dhlottery.co.kr/" style="color:inherit">동행복권</a>에서 꼭 확인하세요.</p></div></section>
 
 <nav aria-label="메뉴">
 <button data-tab="home"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><circle cx="17" cy="11" r="4"/><circle cx="10" cy="18" r="3.5"/></svg>번호 뽑기</button>
@@ -303,7 +303,7 @@ async function scan() {
   if (!NATIVE) { sheet(HEAD('QR코드로 확인') + `<p>QR 확인은 카메라를 쓰기 때문에 <b>앱을 한 번만 새로 설치</b>해야 합니다. 지금 앱 위에 그대로 설치되고, 저장한 번호는 남습니다.</p><a class="go" style="display:grid;place-items:center;text-decoration:none" href="${APK}">새 앱 내려받기</a><p class="s soft" style="margin-top:12px">설치 전에는 휴대폰 기본 카메라로 용지의 QR코드를 찍어도 동행복권에서 결과를 볼 수 있습니다.</p>`); return; }
   let stream = null, on = true, last = '', time = 0, total = 0, turn = 0, crop = 1, zoom = 2, light = false, cams = [], cam = 0, begun = 0, tip = 0, shot = 0, miss = 0, photo = ''; blurry = false;
   const stop = () => { on = false; clearTimeout(time); stream?.getTracks().forEach(t => t.stop()); document.removeEventListener('visibilitychange', hide); picks(); my(); home(); }, hide = () => { if (document.hidden) close(); };
-  sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><div class="camtool" id="camTool"></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요. 한 뼘쯤 떨어져서 비춰야 선명합니다.</p><button class="go" data-act="close" style="margin-top:8px">결과 보기</button><a class="sub" id="official" hidden style="display:grid;place-items:center;text-decoration:none;margin-top:8px">동행복권 공식 결과 보기</a>', stop);
+  sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><div class="camtool" id="camTool"></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요. 한 뼘쯤 떨어져서 비춰야 선명합니다.</p><button class="go" data-act="close" style="margin-top:8px">결과 보기</button><a class="sub" id="official" href="https://www.dhlottery.co.kr/" style="display:grid;place-items:center;text-decoration:none;margin-top:8px">동행복권에서 확인</a><p class="s soft" style="margin-top:10px">여기서 안 읽히면 휴대폰 기본 카메라로 용지의 QR코드를 비춰 보세요. 뜨는 주소를 누르면 동행복권 결과가 바로 열립니다.</p>', stop);
   const say = t => { if (on) $('camMsg').textContent = t; };
   const v = $('cam'), c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true});
   const track = () => stream?.getVideoTracks()[0], can = () => track()?.getCapabilities?.() || {}, set = o => track()?.applyConstraints({advanced: [o]});
@@ -379,7 +379,7 @@ async function scan() {
         if (!on) return;
       }
       if (q && q !== last) {
-        last = q; const t = ticket(q); if (t) { $('official').href = q; $('official').hidden = false; }
+        last = q; const t = ticket(q); if (t) { $('official').href = q; $('official').textContent = '이 용지의 동행복권 공식 결과 보기'; }
         if (!t) say(`로또 6/45 용지의 QR코드가 아닙니다. 읽은 내용: ${q.slice(0, 60)}`);
         else if (S.saved.some(y => y.t === t.id)) say('이미 찍은 용지입니다. 다른 용지를 비춰 주세요.');
         else {
@@ -409,7 +409,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['QR을 고화질 사진으로 찍어 읽습니다. 화면을 누르면 초점을 다시 맞춥니다'];
+const NEWS = ['QR이 안 읽힐 때 바로 갈 수 있게 동행복권 링크를 넣었습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
