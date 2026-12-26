@@ -6,11 +6,13 @@
 - `app.html`: 앱이 켜질 때 받아 가는 화면 파일. 새 버전은 다음에 앱을 켤 때 적용됩니다.
 - 당첨번호는 앱이 [smok95/lotto](https://github.com/smok95/lotto)에서 직접 받습니다.
 
+글꼴은 Pretendard(SIL OFL, `FONT-LICENSE.txt`)입니다.
+
 ## 화면이나 기능을 고칠 때
 
 1. `index.html` 또는 `core.js`를 고칩니다.
 2. `index.html`의 `app-version` 숫자를 1 올립니다. 올리지 않으면 앱이 받아 가지 않습니다.
-3. `node bundle.js`로 `app.html`을 다시 만들고, 브라우저에서 오류가 없는지 확인합니다.
+3. 화면에 새 글자를 썼으면 `font.sh`를 실행합니다(글꼴에 쓰인 글자만 들어 있음). 그다음 `node bundle.js`로 `app.html`을 다시 만들고, 브라우저에서 오류가 없는지 확인합니다.
 4. 기본 브랜치에 올립니다.
 
 스크립트 끝의 `window.APP_READY = true`는 지우면 안 됩니다. 앱이 이 값으로 새 버전이 정상인지 확인하고, 없으면 설치 때의 화면으로 돌아갑니다.
