@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="16">
+<meta name="app-version" content="17">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -106,6 +106,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 
 <script src="core.js"></script><script src="data.js"></script><script src="jsqr.min.js"></script>
 <script src="zxing.js"></script>
+<script src="rescue.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), L = Lotto, KEY = 'lotto-analyzer-1', WEEK = 6048e5;
@@ -296,8 +297,12 @@ async function read(img, zx) {
   if (!zx) return jsQR(img.data, img.width, img.height, {inversionAttempts: 'dontInvert'})?.data;
   const found = (await ZXingWASM.readBarcodes(img, {formats: ['QRCode'], tryDenoise: true, returnErrors: true}));
   if (found.some(q => !q.isValid && q.symbol?.width > 30)) blurry = true; // 자리는 찾았는데 점이 뭉개져 내용을 못 읽음
-  const all = found.filter(q => q.isValid).map(q => q.text).filter(Boolean);
-  return all.find(ticket) || all[0]; // 용지에 QR이 여러 개면 번호가 든 것을 고릅니다
+  const all = found.filter(q => q.isValid).map(q => q.text).filter(Boolean), sure = all.find(ticket); if (sure) return sure;
+  for (const q of found.filter(q => !q.isValid && q.symbol?.width > 24 && q.position).slice(0, 2)) for (const make of rescueQR(img, q.position, q.symbol.width)) {
+    const im = make(); await new Promise(f => setTimeout(f)); if (!im) continue;
+    const t = (await ZXingWASM.readBarcodes(im, {formats: ['QRCode'], isPure: true}))[0]?.text; if (t && ticket(t)) return t;
+  }
+  return all[0]; // 용지에 QR이 여러 개면 번호가 든 것을 고릅니다
 }
 async function scan() {
   if (!NATIVE) { sheet(HEAD('QR코드로 확인') + `<p>QR 확인은 카메라를 쓰기 때문에 <b>앱을 한 번만 새로 설치</b>해야 합니다. 지금 앱 위에 그대로 설치되고, 저장한 번호는 남습니다.</p><a class="go" style="display:grid;place-items:center;text-decoration:none" href="${APK}">새 앱 내려받기</a><p class="s soft" style="margin-top:12px">설치 전에는 휴대폰 기본 카메라로 용지의 QR코드를 찍어도 동행복권에서 결과를 볼 수 있습니다.</p>`); return; }
@@ -409,7 +414,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['QR이 안 읽힐 때 바로 갈 수 있게 동행복권 링크를 넣었습니다'];
+const NEWS = ['흐리게 찍힌 QR코드도 되살려 읽습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
