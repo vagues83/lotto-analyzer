@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="5">
+<meta name="app-version" content="6">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -51,6 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 #toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:420px;background:#20242e;color:#fff;border-radius:14px;padding:4px 8px 4px 16px;min-height:48px;display:flex;align-items:center;justify-content:space-between;z-index:10;font-weight:600;font-size:14px}#toast button{color:#a9c3ff;font-weight:700;padding:0 10px}
 #my .ic{width:36px}#my .game{gap:6px}#my .tag{padding:4px 7px}
 @media(max-width:350px){.card{padding:18px 14px}.chips{margin-inline:-14px;padding-inline:14px}#my .ball{font-size:13px}}
+.help{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}.pt{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:10px;align-items:center;text-align:left}.pt span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;color:#454c5a}.pt em{font-style:normal;font-size:13px;font-weight:700;color:var(--blue);margin-left:auto}.why{padding:14px 0;border-top:1px solid var(--line)}.why h3{margin:0 0 4px;font-size:16px;font-weight:700}.why p+p{margin-top:6px}.ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}.fact{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.fact>span:last-child{text-align:right;flex:none}
 .prize{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff0d9;color:#7a4200;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.prize span{font-weight:700}.mine{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:0 14px;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700;text-align:left}.mine.win{background:#fff0d9;color:#7a4200}.step{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--bg);border-radius:12px;text-align:center;font-weight:700;margin:12px 0 0}.step button{font-size:22px;min-height:48px}.step button:disabled{opacity:.3}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.12)}}.pop .ball{animation:pop .32s backwards;animation-delay:calc(var(--i)*28ms)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -72,6 +73,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 <section id="v-stat" hidden><div class="top"><div class="wrap"><h1>당첨번호 분석</h1><p class="s" id="range" style="color:#dbe5ff"></p></div></div>
 <div class="wrap" style="padding-top:12px">
 <div class="card" style="padding:12px"><div class="seg" data-seg role="group" aria-label="분석 기간"></div></div>
+<button class="card help" data-act="help"><span><b>분석 방법 쉽게 보기</b><br><span class="s soft">홀짝, 합계, AC값이 무슨 뜻인지 알려 드립니다</span></span><span class="b" style="color:var(--blue)">보기</span></button>
 <div class="card"><div class="hd"><h2>번호별 출현 횟수</h2></div><div class="heat" id="heat"></div><p class="s soft" style="margin-top:12px">진할수록 이 기간에 많이 나온 번호입니다.</p></div>
 <div class="card"><div class="hd"><h2>당첨 패턴</h2></div><div class="chips" id="pchips" role="group" aria-label="패턴 종류"></div><div id="pattern"></div><p class="key"><span><i></i>이 기간</span><span><u></u>원래 나오는 비율</span></p></div>
 <div class="card"><div class="hd"><h2>함께 나온 번호</h2></div><div id="pairs"></div></div>
@@ -177,10 +179,35 @@ function test() {
   $('test').innerHTML = `<thead><tr><th>직전</th><th>많이</th><th>보통</th><th>적게</th></tr></thead><tbody>${P.slice(0, 5).map(([t, n]) => { const r = L.backtest(nums, n); m = r.m; mg = r.margin; return `<tr><td>${t}</td>${r.avg.map(a => { big = Math.max(big, Math.abs(a - 2)); return `<td>${a.toFixed(2)}개</td>`; }).join('')}</tr>`; }).join('')}</tbody>`;
   $('testText').textContent = `${fmt(m)}회를 검사했습니다. 가장 큰 차이도 ${big.toFixed(2)}개뿐이고 우연의 오차(±${mg.toFixed(2)}개)와 비슷해서, 많이 나온 번호가 더 유리하다고 볼 수 없습니다.`;
 }
+// 회차별 패턴
+const ac = s => { const d = new Set(); for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) d.add(s[i] - s[j]); return d.size - 5; };
+const odds = s => s.filter(n => n % 2).length;
+const brief = s => [`홀짝 ${odds(s)}:${6 - odds(s)}`, `합계 ${L.sum(s)}`, `이웃 ${L.PATTERNS[3].f(s) ? L.PATTERNS[3].labels[L.PATTERNS[3].f(s)] : '없음'}`, `AC ${ac(s)}`];
+function detail(i) {
+  const s = nums[i], share = k => { const j = L.PATTERNS.findIndex(p => p.id === k); return `전체 조합의 ${pct(THEORY[j][L.PATTERNS[j].f(s)])}`; };
+  const near = s.filter((n, j) => s[j + 1] - n === 1).map(n => `${n}-${n + 1}`), z = [0, 0, 0, 0, 0]; s.forEach(n => z[L.zone(n)]++);
+  const row = (a, b, c, d) => `<div class="fact"><span><b>${a}</b><br><span class="s soft">${b}</span></span><span><b>${c}</b><br><span class="s soft">${d}</span></span></div>`;
+  const high = s.filter(n => n > 22).length, g = i >= 9 ? L.groups(nums.slice(i - 9, i)).g : null, k = [0, 0, 0]; if (g) s.forEach(n => k[g[n]]++);
+  const back = i ? s.filter(n => nums[i - 1].includes(n)) : [];
+  sheet(HEAD(`${i + 1}회 패턴`) + six(s) + '<div style="margin-top:14px">' + row('홀짝', '홀수 : 짝수', `${odds(s)}:${6 - odds(s)}`, share('odd')) + row('높낮이', '1~22 : 23~45', `${6 - high}:${high}`, share('high')) + row('합계', '6개를 모두 더한 값', L.sum(s), `${L.PATTERNS[2].labels[L.PATTERNS[2].f(s)]} 구간, ${pct(THEORY[2][L.PATTERNS[2].f(s)])}`) + row('이웃한 번호', '이어진 번호', near.join(', ') || '없음', share('run'))
+    + row('번호대', '1~10 / 11~20 / 21~30 / 31~40 / 41~45', z.join(' / '), `${new Set(s.map(L.zone)).size}종, ${share('zone')}`) + row('AC값', '번호 간격의 다양함', ac(s), share('ac')) + (g ? row('직전 2달 출현', '많이 : 보통 : 적게 나온 번호', k.join(':'), '평균은 2:2:2') : '') + (i ? row('지난 회차와 같은 번호', `${i}회에도 나온 번호`, back.join(', ') || '없음', `${back.length}개`) : '')
+    + '</div><p class="s soft" style="margin-top:10px">비율은 814만 개 조합 중 같은 패턴이 차지하는 몫입니다. 비율이 높은 패턴은 조합 수가 많아 자주 보일 뿐, 그 안의 한 조합이 더 잘 나오는 것은 아닙니다.</p><button class="go" data-act="help">용어 설명 보기</button>');
+}
+const WHY = [
+  ['출현 횟수', '고른 기간에 각 번호가 몇 번 당첨번호로 나왔는지 센 것입니다. 보너스 번호는 빼고 셉니다.', '45개 중 6개를 뽑으니, 한 번호는 평균 7~8회에 한 번 나옵니다.'],
+  ['홀짝', '6개 중 홀수와 짝수가 몇 개씩인지 봅니다.', '3, 8, 15, 22, 31, 40이면 홀수 3개, 짝수 3개로 3:3입니다. 3:3이 약 33%로 가장 흔합니다.'],
+  ['높낮이', '낮은 번호(1~22)와 높은 번호(23~45)가 몇 개씩인지 봅니다.', '3, 8, 15, 22, 31, 40이면 4:2입니다.'],
+  ['합계', '6개를 모두 더한 값입니다. 평균은 138입니다.', '3 + 8 + 15 + 22 + 31 + 40 = 119입니다.'],
+  ['이웃한 번호', '10, 11처럼 이어진 번호가 몇 쌍인지 봅니다.', '절반이 넘는 회차(약 53%)에서 한 쌍 이상 나옵니다. 이어진 번호라고 피할 이유는 없습니다.'],
+  ['번호대', '1~10, 11~20, 21~30, 31~40, 41~45 중 몇 곳에서 번호가 나왔는지 봅니다.', '3, 8, 15, 22, 31, 40은 네 곳에서 나와 4종입니다.'],
+  ['AC값', '두 번호씩 짝지어 뺀 값이 얼마나 다양한지 나타냅니다. 서로 다른 차이의 개수에서 5를 뺍니다. 0~10 사이이고, 클수록 간격이 불규칙합니다.', '1, 2, 3, 4, 5, 6은 0으로 가장 낮습니다.'],
+  ['함께 나온 번호', '같은 회차에 나란히 나온 두 번호를 셉니다.', '짝이 990가지나 되어, 짧은 기간에는 한두 번 겹친 것도 1위가 됩니다.'],
+  ['번호 뽑는 방법', '고른 기간의 출현 순위로 번호를 15개씩 많이, 보통, 적게로 나눕니다. 골고루 섞기는 세 묶음에서 2개씩 뽑습니다.', '상세 설정의 조건에 맞지 않거나 역대 1등과 똑같은 조합은 다시 뽑습니다.']];
+function help() { sheet(HEAD('분석 방법 쉽게 보기') + '<p class="ex b" style="background:#fff0d9;color:#7a4200;margin-bottom:14px">추첨은 매번 새로 하는 무작위라, 어떤 분석으로도 당첨 확률은 높아지지 않습니다. 번호 고르는 재미로 보세요.</p>' + WHY.map(([t, a, b]) => `<div class="why"><h3>${t}</h3><p>${a}</p><p class="ex">${b}</p></div>`).join('') + '<button class="go" data-act="close">확인</button>'); }
 function recs() {
   const q = +$('find').value, list = q ? (q >= 1 && q <= D.length ? [q - 1] : []) : Array.from({length: Math.min(shown, D.length)}, (_, i) => D.length - 1 - i);
   $('recSub').textContent = `1회부터 ${D.length}회까지 모두 있습니다`;
-  $('recs').innerHTML = list.map(i => { const x = D[i]; return `<div class="rec"><div class="hd"><b>${i + 1}회</b><span class="s soft">${day(i)}</span></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div><p class="s soft" style="margin-top:8px">${x[7] > 0 ? `1등 ${x[7]}명 · 1인당 ${eok(x[8])}` : x[7] === 0 ? '1등 없음' : '1등 기록 없음'}</p></div>`; }).join('') || '<p class="soft">그 회차는 아직 없습니다.</p>';
+  $('recs').innerHTML = list.map(i => { const x = D[i]; return `<div class="rec"><div class="hd"><b>${i + 1}회</b><span class="s soft">${day(i)}</span></div><div class="last">${x.slice(0, 6).map(n => ball(n)).join('')}<i>+</i>${ball(x[6])}</div><p class="s soft" style="margin-top:8px">${x[7] > 0 ? `1등 ${x[7]}명 · 1인당 ${eok(x[8])}` : x[7] === 0 ? '1등 없음' : '1등 기록 없음'}</p><button class="pt" data-act="detail" data-i="${i}" aria-label="${i + 1}회 패턴 자세히 보기">${brief(x.slice(0, 6)).map(t => `<span>${t}</span>`).join('')}<em>자세히</em></button></div>`; }).join('') || '<p class="soft">그 회차는 아직 없습니다.</p>';
   $('moreRec').hidden = !!q || shown >= D.length; const hand = S.extra.some(x => x.length === 7), late = checked && Date.now() > Date.UTC(2002, 11, 7 + D.length * 7, 12, 30);
   $('undoDraw').hidden = !hand; $('manual').hidden = !hand && !late; $('manual').querySelector('h2').textContent = late ? '당첨번호를 아직 받지 못했습니다' : '직접 입력한 회차가 있습니다'; $('manual').querySelector('[data-act=addDraw]').hidden = !late;
 }
@@ -216,7 +243,7 @@ function draw() { document.querySelectorAll('[data-seg]').forEach(b => { b.inner
 const full = () => { calc(); draw(); picks(); test(); recs(); wins(); my(); };
 function show(t) { tab = t; for (const x of ['home', 'stat', 'rec', 'my']) $('v-' + x).hidden = x !== t; document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === t)); if (t === 'my') my(); if (t === 'home') { home(); picks(); } scrollTo(0, 0); }
 
-function sheet(html, done) { opener = document.activeElement; $('toast').hidden = true; $('sheetBody').innerHTML = html; $('sheet').hidden = false; document.body.style.overflow = 'hidden'; sheetDone = done || null; $('sheetBody').querySelector('button')?.focus({preventScroll: true}); }
+function sheet(html, done) { opener = document.activeElement; $('toast').hidden = true; $('sheetBody').innerHTML = html; $('sheetBody').scrollTop = 0; $('sheet').hidden = false; $('sheetBody').scrollTop = 0; document.body.style.overflow = 'hidden'; sheetDone = done || null; $('sheetBody').querySelector('button')?.focus({preventScroll: true}); }
 function close() { if ($('sheet').hidden) return; $('sheet').hidden = true; document.body.style.overflow = ''; const f = sheetDone; sheetDone = null; f?.(); opener?.isConnected && opener.focus({preventScroll: true}); }
 const HEAD = t => `<div class="hd"><h2>${t}</h2><button data-act="close">닫기</button></div>`;
 function settings() {
@@ -235,7 +262,7 @@ const ACT = {
   make: () => { make(true); $('picks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center'}); },
   n: b => { S.n = +b.dataset.k; calc(); document.querySelectorAll('[data-seg]').forEach(x => press(x, 'k', S.n)); stat(); make(true); },
   mode: b => { S.mode = b.dataset.k; press($('ways'), 'k', S.mode); make(true); },
-  settings, close, pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
+  settings, close, help, detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
   lock: b => { const n = +b.dataset.k; if (S.fixed.includes(n)) { S.fixed = S.fixed.filter(x => x !== n); S.banned.push(n); } else if (S.banned.includes(n)) S.banned = S.banned.filter(x => x !== n); else if (S.fixed.length < 5) S.fixed.push(n); else { S.banned.push(n); toast('고정은 5개까지라 제외로 넣었습니다'); } S.fixed.sort((a, c) => a - c); S.banned.sort((a, c) => a - c); reset(); },
   unlock: () => { S.fixed = []; S.banned = []; reset(); }, games: b => { S.games = +b.dataset.k; reset(); },
   rule: b => { const k = b.dataset.k; S.rules = S.rules.includes(k) ? S.rules.filter(x => x !== k) : [...S.rules, k]; b.setAttribute('aria-checked', S.rules.includes(k)); },
