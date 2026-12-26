@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="10">
+<meta name="app-version" content="11">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -326,9 +326,14 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['설치 안내가 잘못 뜨지 않도록 확인을 강화했습니다'];
+const NEWS = ['뒤로가기를 누르면 이전 화면으로 돌아갑니다', '첫 화면에서 두 번 연속 누르면 앱이 닫힙니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
-window.goBack = () => { if (!$('sheet').hidden) { close(); return true; } if (tab !== 'home') { show('home'); return true; } return false; };
+// 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
+let trail = [], backAt = 0;
+window.goBack = () => { if (!$('sheet').hidden) { close(); return true; } const t = trail.pop() || (tab !== 'home' && 'home'); if (t) { show(t); return true; }
+  // 첫 화면에서는 2초 안에 한 번 더 눌러야 닫힙니다
+  if (Date.now() - backAt < 2000) return false;
+  backAt = Date.now(); toast('한 번 더 누르면 앱이 닫힙니다'); return true; };
 function keep(list) { const r = nextRound(), before = [...S.saved]; let k = 0; list.forEach(s => { if (!S.saved.some(x => x.r === r && same(x.s, s))) { S.saved.push({s, r}); k++; } }); save(); picks(); my(); toast(k ? `${r}회 번호로 ${k}조합 저장했습니다` : '이미 저장한 번호입니다', k ? () => { S.saved = before; } : null); }
 const ACT = {
   make: () => { make(true); $('picks').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center'}); },
@@ -357,7 +362,7 @@ const ACT = {
     try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;user-select:text;-webkit-user-select:text'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
     toast(ok ? '번호를 복사했습니다' : '복사하지 못했습니다'); }
 };
-document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'), b = e.target.closest('[data-act]'); if (t) show(t.dataset.tab); else if (b) ACT[b.dataset.act](b); else if (e.target === $('sheet')) close(); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'), b = e.target.closest('[data-act]'); if (t) { const k = t.dataset.tab; if (k !== tab) trail = [...trail.filter(x => x !== k && x !== tab), tab]; backAt = 0; show(k); } else if (b) ACT[b.dataset.act](b); else if (e.target === $('sheet')) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 $('find').oninput = recs;
 
