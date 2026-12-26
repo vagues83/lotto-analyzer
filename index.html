@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="21">
+<meta name="app-version" content="22">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;padding:0}butto
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-radius:12px;padding:4px}.seg button{border-radius:9px;font-weight:600;font-size:14px;color:var(--soft);min-height:40px}
 .seg [aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #0000001f}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ways button{text-align:left;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);line-height:1.35}.ways b{display:block;font-size:15px}
-.ways button:first-child{grid-column:1/-1}.odds{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:2px 0 6px;border-radius:12px;background:var(--tint);line-height:1.4}.odds>b{font-size:22px;color:var(--blue);white-space:nowrap}
+.ways button:first-child,.ways button:nth-child(2){grid-column:1/-1}.odds{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:2px 0 6px;border-radius:12px;background:var(--tint);line-height:1.4}.odds>b{font-size:22px;color:var(--blue);white-space:nowrap}
 .ways [aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--blue)}.ways [aria-pressed=true] b{color:var(--blue)}
 .go{width:100%;min-height:56px;border-radius:14px;background:var(--blue);color:#fff;font-size:18px;font-weight:700;margin-top:14px}.go:active{background:var(--deep)}.go:disabled{background:#c9ceda}
 .sub{width:100%;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700}
@@ -112,7 +112,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 const $ = id => document.getElementById(id), L = Lotto, KEY = 'lotto-analyzer-1', WEEK = 6048e5;
 const raw = DRAWS.trim().split('\n').map(r => r.split(',').map(Number)), BUILT = raw.length;
 const P = [['1달', 4], ['2달', 9], ['3달', 13], ['6달', 26], ['1년', 52], ['전체', 0]];
-const MODES = {wide: ['당첨 기회 넓히기', '저장한 번호와도 덜 겹치게 뽑아 하나라도 당첨될 확률을 높입니다'], mix: ['골고루 섞기', '출현 횟수별로 고르게'], any: ['완전 무작위', '45개 전체에서']};
+const MODES = {wide: ['당첨 기회 넓히기', '저장한 번호와도 덜 겹치게 뽑아 하나라도 당첨될 확률을 높입니다'], solo: ['당첨금 덜 나누기', '1등 확률은 같지만, 같이 당첨되는 사람이 적었던 번호(합계 160 이상)로 덜 겹치게 뽑습니다'], mix: ['골고루 섞기', '출현 횟수별로 고르게'], any: ['완전 무작위', '45개 전체에서']};
 const RULES = {sum: '합계 100~180', odd: '홀수 2~4개', zone: '번호대 3종 이상', run: '이웃한 번호 1쌍 이하'};
 const PNAME = {odd: '홀수 개수', high: '높은 번호', sum: '합계', run: '이웃한 번호', zone: '번호대', ac: 'AC값'};
 const PTEXT = {odd: '당첨번호 6개 중 홀수가 몇 개였는지', high: '23~45번이 몇 개였는지', sum: '6개를 모두 더한 값', run: '10, 11처럼 이어진 번호가 몇 쌍인지', zone: '1~10, 11~20 같은 번호대가 몇 종류인지', ac: '번호 간격이 얼마나 다양한지 (10이 가장 다양함)'};
@@ -173,7 +173,7 @@ function picks(pop) {
   $('picks').innerHTML = `<div class="hd"><h2>뽑은 번호</h2><span class="s soft">${S.out.length}조합</span></div>${S.out.length ? `<div class="odds"><span>하나라도 당첨될 확률<br><span class="s soft">5등 이상, 대부분 5등(5,000원)입니다</span></span><b>${(anyWin() * 100).toFixed(1)}%</b></div>${(() => { const old = kept().filter(s => !S.out.some(o => same(o, s))); return old.length ? `<div class="odds"><span>저장한 ${old.length}조합과 합치면<br><span class="s soft">모두 ${old.length + S.out.length}조합을 샀을 때</span></span><b>${(allWin([...old, ...S.out]) * 100).toFixed(1)}%</b></div>` : ''; })()}` : ''}<div class="${pop ? 'pop' : ''}">${S.out.map((s, i) => { const k = S.saved.some(x => x.r === r && same(x.s, s)); return `<div class="game"><span class="b">${'ABCDEFGHIJKLMNOPQRST'[i]}</span>${six(s, i * (S.out.length > 10 ? 1 : 6))}<button class="ic" data-act="keep" data-i="${i}" aria-pressed="${k}" aria-label="${'ABCDEFGHIJKLMNOPQRST'[i]} 조합 저장">${SAVE}</button></div>`; }).join('')}</div>${S.out.length < S.games ? '<p class="s" style="color:var(--red)">조건에 맞는 조합이 부족합니다. 상세 설정에서 고정·제외 번호나 조건을 줄여 보세요.</p>' : ''}<div class="two"><button class="sub" data-act="copy">복사하기</button><button class="sub" data-act="keepAll">모두 저장</button></div>`;
 }
 function make(pop) {
-  S.out = L.generate({mode: S.mode, g: G.g, fixed: S.fixed, banned: S.banned, rules: S.rules, games: S.games, past: new Set(nums.map(r => r.join())), others: S.mode === 'wide' ? kept() : []});
+  S.out = L.generate({mode: S.mode, g: G.g, fixed: S.fixed, banned: S.banned, rules: S.rules, games: S.games, past: new Set(nums.map(r => r.join())), others: S.mode === 'wide' || S.mode === 'solo' ? kept() : []});
   picks(pop); home(); save();
 }
 function stat() {
@@ -434,7 +434,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['여러 번 나눠 뽑아도 이미 저장한 번호와 덜 겹치게 뽑습니다', '저장한 번호와 합쳐서 하나라도 당첨될 확률을 보여 줍니다'];
+const NEWS = ['새 뽑기 방법: 당첨금 덜 나누기. 같이 당첨되는 사람이 적었던 번호로 뽑습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;

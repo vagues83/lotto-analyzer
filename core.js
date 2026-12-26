@@ -79,18 +79,21 @@ const Lotto = (() => {
     };
     return go(1, 6, 0) / 8145060;
   }
+  // 같이 당첨되는 사람이 적은 조합: 합계 160 이상이고, 용지(한 줄에 7칸)에서 줄이나 묶음 모양이 되지 않는 번호
+  const solo = s => sum(s) >= 160 && ![0, 1].some(k => { const c = {}; return s.some(n => (c[k ? (n - 1) % 7 : Math.floor((n - 1) / 7)] = (c[k ? (n - 1) % 7 : Math.floor((n - 1) / 7)] || 0) + 1) > 3); }) && !s.some((n, i) => i > 1 && n - s[i - 2] === 2);
   function generate({mode, g, fixed = [], banned = [], rules = [], past = new Set(), games = 5, rnd = Math.random, others = []}) {
-    const out = [];
+    // 덜 나누기 방식에서는 합계 조건(100~180) 대신 합계 160 이상을 씁니다
+    const out = [], ok = mode === 'solo' ? s => solo(s) && rules.every(r => r === 'sum' || RULES[r](s)) : s => rules.every(r => RULES[r](s));
     // 조합끼리 겹치는 개수 제한을 단계적으로 풀면서 찾습니다
     for (let lap = 1; lap <= 5 && out.length < games; lap++)
       for (let t = 0; t < 4000 && out.length < games; t++) {
         const s = draw(mode, g, fixed, banned, rnd);
         if (!s) return out;
-        if (!rules.every(r => RULES[r](s)) || past.has(s.join())) continue;
+        if (!ok(s) || past.has(s.join())) continue;
         if (out.some(o => o.filter(n => s.includes(n) && !fixed.includes(n)).length > lap || o.join() === s.join()) || others.some(o => o.join() === s.join())) continue;
         out.push(s);
       }
-    if (mode === 'wide') return widen(out, fixed, banned, s => rules.every(r => RULES[r](s)) && !past.has(s.join()), rnd, others);
+    if (mode === 'wide' || mode === 'solo') return widen(out, fixed, banned, s => ok(s) && !past.has(s.join()), rnd, others);
     return out;
   }
   // 직전 n회 순위로 나눈 세 묶음이 다음 회차 번호를 평균 몇 개 맞혔나 (우연이면 2.00개)
@@ -108,6 +111,6 @@ const Lotto = (() => {
     for (const r of rows) for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const k = r[i] * 100 + r[j]; m.set(k, (m.get(k) || 0) + 1); }
     return [...m].map(([k, v]) => [Math.floor(k / 100), k % 100, v]).sort((a, b) => b[2] - a[2] || a[0] - b[0] || a[1] - b[1]);
   }
-  return {ALL, PATTERNS, RULES, sum, zone, counts, groups, generate, chance, backtest, rank, pairs};
+  return {ALL, PATTERNS, RULES, sum, zone, counts, groups, generate, solo, chance, backtest, rank, pairs};
 })();
 if (typeof module !== 'undefined') module.exports = Lotto;
