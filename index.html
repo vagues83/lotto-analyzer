@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="12">
+<meta name="app-version" content="13">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 #my .ic{width:36px}#my .game{gap:6px}#my .tag{padding:4px 7px}
 @media(max-width:350px){.card{padding:18px 14px}.chips{margin-inline:-14px;padding-inline:14px}#my .ball{font-size:13px}}
 .help{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}.pt{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:0;align-items:center;text-align:left}.pt span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;color:#454c5a}.pt em{font-style:normal;font-size:13px;font-weight:700;color:var(--blue);margin-left:auto}.why{padding:14px 0;border-top:1px solid var(--line)}.why h3{margin:0 0 4px;font-size:16px;font-weight:700}.why p+p{margin-top:6px}.ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}.fact{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.fact>span:last-child{text-align:right;flex:none}
-.qr{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}.qr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#notice .wait{margin-top:14px;padding:14px 16px;border-radius:12px;background:#ffffff26;font-weight:600}#notice a,#notice button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:14px;padding:8px 16px;border-radius:12px;background:#ffe08a;color:#3d2c00;font-weight:700;text-align:left;text-decoration:none}button.duo{width:100%;text-align:left;border-radius:0;padding-bottom:0;align-items:center;grid-template-columns:auto 1fr 20px;gap:12px 24px}.arr{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.more1{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}.cam{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#10131a}.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam::after{content:"";position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 400px #0005}
+.qr{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}.qr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#notice .wait{margin-top:14px;padding:14px 16px;border-radius:12px;background:#ffffff26;font-weight:600}#notice a,#notice button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:14px;padding:8px 16px;border-radius:12px;background:#ffe08a;color:#3d2c00;font-weight:700;text-align:left;text-decoration:none}button.duo{width:100%;text-align:left;border-radius:0;padding-bottom:0;align-items:center;grid-template-columns:auto 1fr 20px;gap:12px 24px}.arr{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.more1{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}.cam{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#10131a}.camtool{display:flex;gap:8px;margin-top:10px}.camtool button{flex:1;margin:0}.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam::after{content:"";position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 400px #0005}
 .nav2{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin:-8px -8px 12px}.nav2 button{display:grid;place-items:center;min-height:52px;border-radius:12px;line-height:1.35}.nav2 button:disabled{opacity:.22}.nav2 button:active{background:var(--bg)}.nav2 .arr{width:24px;height:24px}.nav2 h2{display:flex;align-items:center;gap:4px}.nav2 h2 .arr{width:18px;height:18px}.list{height:min(62vh,520px);overflow-y:auto;overscroll-behavior:contain;margin:0 -18px -18px;border-top:1px solid var(--line)}.list>button{display:grid;grid-template-columns:78px 86px minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:62px;padding:8px 18px;text-align:left;line-height:1.35;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 62px}.list>button>span:last-child{text-align:right}.list [aria-current]{background:var(--tint)}.list [aria-current]>b{color:var(--blue)}
 .prize{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff0d9;color:#7a4200;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.prize span{font-weight:700}.mine{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:0 14px;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700;text-align:left}.mine.win{background:#fff0d9;color:#7a4200}.step{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--bg);border-radius:12px;text-align:center;font-weight:700;margin:12px 0 0}.step button{font-size:22px;min-height:48px}.step button:disabled{opacity:.3}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.12)}}.pop .ball{animation:pop .32s backwards;animation-delay:calc(var(--i)*28ms)}
@@ -287,23 +287,56 @@ function ticket(text) {
 }
 async function scan() {
   if (!NATIVE) { sheet(HEAD('QR코드로 확인') + `<p>QR 확인은 카메라를 쓰기 때문에 <b>앱을 한 번만 새로 설치</b>해야 합니다. 지금 앱 위에 그대로 설치되고, 저장한 번호는 남습니다.</p><a class="go" style="display:grid;place-items:center;text-decoration:none" href="${APK}">새 앱 내려받기</a><p class="s soft" style="margin-top:12px">설치 전에는 휴대폰 기본 카메라로 용지의 QR코드를 찍어도 동행복권에서 결과를 볼 수 있습니다.</p>`); return; }
-  let stream = null, on = true, last = '', time = 0, total = 0;
+  let stream = null, on = true, last = '', time = 0, total = 0, turn = 0, crop = 1, zoom = 2, light = false, cams = [], cam = 0, begun = 0, tip = 0;
   const stop = () => { on = false; clearTimeout(time); stream?.getTracks().forEach(t => t.stop()); document.removeEventListener('visibilitychange', hide); picks(); my(); home(); }, hide = () => { if (document.hidden) close(); };
-  sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요.</p><button class="go" data-act="close" style="margin-top:8px">결과 보기</button><a class="sub" id="official" hidden style="display:grid;place-items:center;text-decoration:none;margin-top:8px">동행복권 공식 결과 보기</a>', stop);
+  sheet(HEAD('QR코드로 확인') + '<div class="cam"><video id="cam" autoplay muted playsinline></video></div><div class="camtool" id="camTool"></div><p class="b" id="camMsg" role="status" style="margin-top:14px;min-height:46px">용지 오른쪽 위의 큰 QR코드를 네모 안에 맞춰 주세요. 한 뼘쯤 떨어져서 비춰야 선명합니다.</p><button class="go" data-act="close" style="margin-top:8px">결과 보기</button><a class="sub" id="official" hidden style="display:grid;place-items:center;text-decoration:none;margin-top:8px">동행복권 공식 결과 보기</a>', stop);
   const say = t => { if (on) $('camMsg').textContent = t; };
-  try { stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: 'environment', width: {ideal: 1280}, height: {ideal: 720}}}); }
-  catch (e) { say(e.name === 'NotAllowedError' ? '카메라를 쓸 수 없습니다. 휴대폰 설정 → 애플리케이션 → 로또 분석기 2 → 권한에서 카메라를 허용해 주세요.' : '카메라를 열지 못했습니다. 다른 앱이 쓰고 있는지 확인하거나 번호를 직접 입력해 주세요.'); return; }
-  if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
+  const v = $('cam'), c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}); c.width = c.height = 640;
+  const track = () => stream?.getVideoTracks()[0], can = () => track()?.getCapabilities?.() || {}, set = o => track()?.applyConstraints({advanced: [o]});
+  // 용지 QR은 2cm쯤이라 가까이 대면 초점이 나갑니다. 확대해서 떨어져 찍게 합니다. 카메라가 확대를 못 하면 화면 가운데만 잘라 씁니다
+  const magnify = async () => {
+    const z = can().zoom; crop = zoom;
+    if (z?.max > 1) { const k = Math.min(zoom, z.max); try { await set({zoom: k}); crop = Math.max(1, zoom / k); } catch {} }
+    v.style.transform = crop > 1 ? `scale(${crop})` : '';
+  };
+  const tools = () => { if (on) $('camTool').innerHTML = `<button class="sub" data-cam="zoom">확대 ${zoom}배</button>` + (can().torch ? `<button class="sub" data-cam="light" aria-pressed="${light}">조명 ${light ? '끄기' : '켜기'}</button>` : '') + (cams.length > 1 ? '<button class="sub" data-cam="swap">카메라 바꾸기</button>' : ''); };
+  const open = async id => {
+    stream?.getTracks().forEach(t => t.stop()); stream = null; light = false;
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {...(id ? {deviceId: {exact: id}} : {facingMode: 'environment'}), width: {ideal: 1920}, height: {ideal: 1080}}});
+    if (!on) { s.getTracks().forEach(t => t.stop()); return; }
+    stream = s; begun = Date.now(); v.srcObject = s; v.play().catch(() => {});
+    if (can().focusMode?.includes('continuous')) set({focusMode: 'continuous'}).catch(() => {});
+    await magnify();
+  };
+  const fail = e => say(e.name === 'NotAllowedError' ? '카메라를 쓸 수 없습니다. 휴대폰 설정 → 애플리케이션 → 로또 분석기 2 → 권한에서 카메라를 허용해 주세요.' : '카메라를 열지 못했습니다. 다른 앱이 쓰고 있는지 확인하거나 번호를 직접 입력해 주세요.');
+  try { await open(); } catch (e) { fail(e); return; }
+  if (!on) return;
   document.addEventListener('visibilitychange', hide);
-  const v = $('cam'), c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}); c.width = c.height = 640; v.srcObject = stream; v.play().catch(() => {});
+  try { // 뒤쪽 카메라가 여러 개면 초점이 안 맞는 카메라가 열릴 수 있어 바꿀 수 있게 합니다
+    cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId && !/front|전면/i.test(d.label)).map(d => d.deviceId);
+    cam = Math.max(0, cams.indexOf(track()?.getSettings().deviceId));
+  } catch {}
+  if (!on) return;
+  tools();
+  let busy = false;
+  $('camTool').onclick = async e => {
+    const k = e.target.closest('[data-cam]')?.dataset.cam; if (!k || busy) return; busy = true;
+    try {
+      if (k === 'zoom') { zoom = zoom % 3 + 1; await magnify(); }
+      else if (k === 'light') { await set({torch: !light}); light = !light; }
+      else { cam = (cam + 1) % cams.length; await open(cams[cam]); }
+    } catch (e) { if (k === 'swap') fail(e); }
+    busy = false; tools();
+  };
   const look = () => {
     if (!on) return;
     if (v.videoWidth) {
-      const n = Math.min(v.videoWidth, v.videoHeight); x.drawImage(v, (v.videoWidth - n) / 2, (v.videoHeight - n) / 2, n, n, 0, 0, 640, 640);
+      // 보이는 네모, 그 가운데, 카메라 전체를 번갈아 읽습니다. 작은 QR은 가운데를 키워야 하고 큰 QR은 전체가 들어와야 읽힙니다
+      const n = Math.min(v.videoWidth, v.videoHeight) * [1 / crop, .5 / crop, 1, .7][turn++ % 4]; x.drawImage(v, (v.videoWidth - n) / 2, (v.videoHeight - n) / 2, n, n, 0, 0, 640, 640);
       const q = jsQR(x.getImageData(0, 0, 640, 640).data, 640, 640, {inversionAttempts: 'dontInvert'});
       if (q?.data && q.data !== last) {
         last = q.data; const t = ticket(q.data); if (t) { $('official').href = q.data; $('official').hidden = false; }
-        if (!t) say('로또 6/45 용지의 QR코드가 아닙니다.');
+        if (!t) say(`로또 6/45 용지의 QR코드가 아닙니다. 읽은 내용: ${q.data.slice(0, 60)}`);
         else if (S.saved.some(y => y.t === t.id)) say('이미 찍은 용지입니다. 다른 용지를 비춰 주세요.');
         else {
           t.list.forEach(s => S.saved.push({s, r: t.r, t: t.id})); total += t.list.length; save(); navigator.vibrate?.(80);
@@ -312,7 +345,8 @@ async function scan() {
         }
       }
     }
-    time = setTimeout(look, 160);
+    if (!last && !tip && stream && Date.now() - begun > 8000) { tip = 1; say(v.videoWidth ? '아직 읽지 못했습니다. 용지를 펴고 조금 더 떨어져 보세요. 흐리면 확대나 카메라 바꾸기를 눌러 주세요.' : '카메라 화면이 나오지 않습니다. 닫고 다시 열어 주세요.'); }
+    time = setTimeout(look, 120);
   };
   look();
 }
@@ -331,7 +365,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['새 뽑기 방법: 당첨 기회 넓히기 (조합끼리 덜 겹치게)', '뽑은 조합이 하나라도 당첨될 확률을 계산해 보여 줍니다', '조합을 20개까지 뽑을 수 있습니다', '불리한 많이·적게 나온 번호 뽑기는 뺐습니다'];
+const NEWS = ['QR코드가 작거나 멀어도 읽도록 고쳤습니다', 'QR 화면에 확대, 조명, 카메라 바꾸기를 추가했습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
