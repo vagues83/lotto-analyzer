@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="23">
+<meta name="app-version" content="24">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -80,6 +80,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 <div class="card"><div class="hd"><h2>번호별 출현 횟수</h2></div><div class="heat" id="heat"></div><p class="s soft" style="margin-top:12px">진할수록 이 기간에 많이 나온 번호입니다.</p></div>
 <div class="card"><div class="hd"><h2>당첨 패턴</h2></div><div class="chips" id="pchips" role="group" aria-label="패턴 종류"></div><div id="pattern"></div><p class="key"><span><i></i>이 기간</span><span><u></u>원래 나오는 비율</span></p></div>
 <div class="card"><div class="hd"><h2>함께 나온 번호</h2></div><div id="pairs"></div></div>
+<div class="card"><h2>회차끼리 겹친 번호</h2><p class="s soft" style="margin:6px 0 12px">1회부터 모든 회차를 비교해, 같은 번호가 가장 많이 함께 나온 회차를 찾습니다. 보너스는 제외합니다.</p><div class="seg" id="ovSeg" role="group" aria-label="겹친 개수"><button data-act="ov" data-k="5">5개</button><button data-act="ov" data-k="4">4개</button><button data-act="ov" data-k="3">3개</button></div><div id="ov" style="margin-top:10px"></div></div>
 <div class="card"><div class="hd"><h2>기간별 비교</h2></div><table id="table"></table><button class="sub" data-act="more" id="more" style="margin-top:14px"></button></div>
 <div class="card"><h2>많이 나온 번호가 또 나올까?</h2><p class="soft" style="margin:6px 0 12px">직전 기간에 많이, 보통, 적게 나온 번호를 15개씩 나누고 다음 당첨번호가 몇 개씩 나왔는지 셌습니다. 우연이라면 2.00개입니다.</p><table id="test"></table><p class="s soft" id="testText" style="margin-top:12px"></p></div>
 </div></section>
@@ -194,7 +195,26 @@ function stat() {
   $('range').textContent = `${D.length - win.length + 1}회~${D.length}회 · ${fmt(win.length)}번 추첨`;
   $('heat').innerHTML = L.ALL.map(n => { const t = max > min ? (c[n] - min) / (max - min) : 0; return `<div style="background:color-mix(in srgb,var(--blue) ${Math.round(6 + t * 94)}%,#fff);color:${t > .6 ? '#fff' : 'var(--ink)'}">${n}<small>${c[n]}회</small></div>`; }).join('');
   $('pairs').innerHTML = (() => { const p = L.pairs(win).slice(0, 5), e = win.length * 15 / 990; return p.map(([a, b, k]) => `<div class="pair">${ball(a)}${ball(b)}<span class="tr"><i style="width:${k / p[0][2] * 100}%"></i></span><span class="b">${k}회</span></div>`).join('') + `<p class="s soft" style="margin-top:10px">우연이라면 한 쌍이 평균 ${e.toFixed(e < 1 ? 2 : 1)}회 같이 나옵니다.</p>`; })();
-  pattern(); table();
+  pattern(); table(); overlap();
+}
+// 회차끼리 겹친 번호: k개 묶음마다 나온 회차를 모아 가장 많이 나온 묶음만 남깁니다
+let ovK = 5, ovAll = false, ovKey = '', ovTop = [];
+const subs = (s, k) => k ? s.flatMap((x, i) => subs(s.slice(i + 1), k - 1).map(r => [x, ...r])) : [[]];
+function overlap() {
+  const key = ovK + '/' + D.length;
+  if (key !== ovKey) {
+    const m = new Map(); let max = 0;
+    nums.forEach((s, i) => subs(s, ovK).forEach(q => { const t = q.join(), l = m.get(t); if (l) l.push(i + 1); else m.set(t, [i + 1]); }));
+    m.forEach(l => { max = Math.max(max, l.length); });
+    ovTop = [...m].filter(([, l]) => l.length === max).map(([t, l]) => [t.split(',').map(Number), l]).sort((a, b) => b[1].at(-1) - a[1].at(-1)); ovKey = key;
+  }
+  const n = ovTop[0][1].length, list = ovAll ? ovTop : ovTop.slice(0, 5), one = new Set(nums.map(s => s.join())).size === nums.length;
+  press($('ovSeg'), 'k', ovK);
+  $('ov').innerHTML = `<p class="b">${ovK}개가 같이 나온 최고 기록은 ${n}번, 모두 ${ovTop.length}묶음</p>${ovK === 5 && one ? '<p class="s soft">6개가 모두 같았던 회차는 없습니다.</p>' : ''}${list.map(([s, l], i) => `<button class="rec" style="display:block;width:100%;text-align:left;${i ? '' : 'border:0'}" data-act="ovShow" data-i="${i}"><span style="display:flex;align-items:center;gap:8px">${six(s)}<span style="margin-left:auto;display:flex">${ARR}</span></span><span class="s soft" style="display:block;margin-top:6px">${l.map(x => x + '회').join(', ')}</span></button>`).join('')}${ovTop.length > 5 ? `<button class="sub" data-act="ovMore">${ovAll ? '접기' : `${ovTop.length}묶음 모두 보기`}</button>` : ''}<p class="s soft" style="margin-top:12px">우연히 겹친 기록이며, 다음에 또 나올 확률이 높다는 뜻은 아닙니다.</p>`;
+}
+function ovShow(i) {
+  const [s, l] = ovTop[i];
+  sheet(HEAD(`${l.length}개 회차에서 겹친 번호`) + six(s) + `<p class="s soft" style="margin:12px 0 4px">겹친 번호만 색으로 보여 줍니다.</p>${[...l].reverse().map(r => `<div class="rec" style="border-top:1px solid var(--line)"><p style="margin-bottom:8px"><b>${r}회</b> <span class="s soft">${day(r - 1)}</span></p>${six(nums[r - 1], 0, s)}</div>`).join('')}<button class="go" data-act="close">확인</button>`);
 }
 function pattern() {
   const i = L.PATTERNS.findIndex(p => p.id === pat), p = L.PATTERNS[i], c = p.labels.map(() => 0); win.forEach(s => c[p.f(s)]++);
@@ -448,7 +468,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['저장한 번호를 바로 볼 수 있습니다. 저장하면 보기 버튼이 나오고, 화면 아래 내 번호 메뉴에 모두 모여 있습니다', '저장한 번호까지 합친 조합을 한 번에 보고 복사할 수 있습니다'];
+const NEWS = ['분석 메뉴에 회차끼리 겹친 번호를 추가했습니다. 3개, 4개, 5개씩 가장 많이 겹친 번호와 회차를 볼 수 있습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
@@ -467,7 +487,8 @@ const ACT = {
   lock: b => { const n = +b.dataset.k; if (S.fixed.includes(n)) { S.fixed = S.fixed.filter(x => x !== n); S.banned.push(n); } else if (S.banned.includes(n)) S.banned = S.banned.filter(x => x !== n); else if (S.fixed.length < 5) S.fixed.push(n); else { S.banned.push(n); toast('고정은 5개까지라 제외로 넣었습니다'); } S.fixed.sort((a, c) => a - c); S.banned.sort((a, c) => a - c); reset(); },
   unlock: () => { S.fixed = []; S.banned = []; reset(); }, games: b => { S.games = +b.dataset.k; reset(); },
   rule: b => { const k = b.dataset.k; S.rules = S.rules.includes(k) ? S.rules.filter(x => x !== k) : [...S.rules, k]; b.setAttribute('aria-checked', S.rules.includes(k)); },
-  sort: b => { S.sort = b.dataset.k; table(); save(); $('table').querySelector(`[data-k=${S.sort}]`).focus({preventScroll: true}); }, more: () => { all = !all; table(); }, moreRec: () => { shown += 20; recs(); },
+  sort: b => { S.sort = b.dataset.k; table(); save(); $('table').querySelector(`[data-k=${S.sort}]`).focus({preventScroll: true}); }, more: () => { all = !all; table(); },
+  ov: b => { ovK = +b.dataset.k; ovAll = false; overlap(); }, ovMore: () => { ovAll = !ovAll; overlap(); $('ov').querySelector('[data-act=ovMore]').focus({preventScroll: true}); }, ovShow: b => ovShow(+b.dataset.i), moreRec: () => { shown += 20; recs(); },
   keep: b => { const s = S.out[+b.dataset.i], r = nextRound(); if (S.saved.some(x => x.r === r && same(x.s, s))) { S.saved = S.saved.filter(x => !(x.r === r && same(x.s, s))); save(); picks(); toast('저장을 취소했습니다'); } else keep([s]); },
   keepAll: () => keep(S.out), add: () => entry(6), addDraw: () => entry(7),
   num: b => { const n = +b.dataset.k; if (tmp.includes(n)) tmp = tmp.filter(x => x !== n); else if (tmp.length < +b.dataset.max) tmp.push(n); reset(); },
