@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="28">
+<meta name="app-version" content="29">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -75,7 +75,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 
 <section id="v-stat" hidden><div class="top"><div class="wrap"><h1 data-q="period">당첨번호 분석</h1><p class="s" id="range" style="color:#dbe5ff"></p></div></div>
 <div class="wrap" style="padding-top:12px">
-<div class="card subs"><div class="seg" role="group" aria-label="보기 고르기"><button data-act="sub" data-v="stat" data-k="count">출현 횟수</button><button data-act="sub" data-v="stat" data-k="shape">패턴</button><button data-act="sub" data-v="stat" data-k="over">겹친 번호</button></div></div>
+<div class="card subs"><div class="seg" role="group" aria-label="보기 고르기"><button data-act="sub" data-v="stat" data-k="count">출현 횟수</button><button data-act="sub" data-v="stat" data-k="shape">패턴</button><button data-act="sub" data-v="stat" data-k="over">중복 당첨 조합</button></div></div>
 <div data-pane="stat" data-k="count shape"><div class="card" style="padding:12px"><div class="seg" data-seg role="group" aria-label="분석 기간"></div></div></div>
 <div data-pane="stat" data-k="count">
 <div class="card"><div class="hd"><h2 data-q="heat">번호별 출현 횟수</h2></div><div class="heat" id="heat"></div><p class="s soft" style="margin-top:12px">진할수록 이 기간에 많이 나온 번호입니다.</p></div>
@@ -88,7 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 2px;t
 <button class="card help" data-act="help"><span><b>분석 방법 쉽게 보기</b><br><span class="s soft">홀짝, 합계, AC값이 무슨 뜻인지 알려 드립니다</span></span><span class="b" style="color:var(--blue)">보기</span></button>
 </div>
 <div data-pane="stat" data-k="over">
-<div class="card"><h2 data-q="overlap">회차끼리 겹친 번호</h2><div class="seg" style="margin-top:12px" id="ovSeg" role="group" aria-label="겹친 개수"><button data-act="ov" data-k="5">5개</button><button data-act="ov" data-k="4">4개</button><button data-act="ov" data-k="3">3개</button></div><div class="chips" id="ovSort" role="group" aria-label="정렬" style="margin:12px -18px 0"><button data-act="ovSort" data-k="new">최근 회차순</button><button data-act="ovSort" data-k="many">많이 나온 순</button><button data-act="ovSort" data-k="num">번호순</button></div><div id="ov" style="margin-top:10px"></div></div>
+<div class="card"><h2 data-q="overlap">중복 당첨 조합</h2><div class="seg" style="margin-top:12px" id="ovSeg" role="group" aria-label="중복된 번호 개수"><button data-act="ov" data-k="5">5개</button><button data-act="ov" data-k="4">4개</button><button data-act="ov" data-k="3">3개</button></div><div class="chips" id="ovSort" role="group" aria-label="정렬" style="margin:12px -18px 0"><button data-act="ovSort" data-k="new">최근 회차순</button><button data-act="ovSort" data-k="many">많이 나온 순</button><button data-act="ovSort" data-k="num">번호순</button></div><div id="ov" style="margin-top:10px"></div></div>
 </div>
 </div></section>
 
@@ -209,7 +209,7 @@ let base = [], slip = [], slipKey = '', cur = 0;
 const LETTER = 'ABCDEFGHIJKLMNOPQRST';
 function ask(list) {
   base = list; const n = Math.max(S.games, list.length), left = [...new Set(list.map(s => 6 - s.length))].sort().join('~');
-  sheet(HEAD('나머지 번호 채우기') + `<p class="soft">${list.length}묶음을 골랐습니다. 조합마다 나머지 ${left}개를 어떻게 채울까요?</p><button class="pickway" data-act="slipAuto"><span><b>자동으로 채우기</b><br><span class="s soft">나머지를 새로 뽑아 ${n}조합을 만듭니다</span></span>${ARR}</button><button class="pickway" data-act="slipOpen"><span><b>직접 고르기</b><br><span class="s soft">조합지 ${list.length}장에서 번호를 눌러 고릅니다</span></span>${ARR}</button>`);
+  sheet(HEAD('나머지 번호 채우기') + `<p class="soft">${list.length}조합을 골랐습니다. 나머지 ${left}개를 어떻게 채울까요?</p><button class="pickway" data-act="slipAuto"><span><b>자동으로 채우기</b><br><span class="s soft">나머지를 새로 뽑아 ${n}조합을 만듭니다</span></span>${ARR}</button><button class="pickway" data-act="slipOpen"><span><b>직접 고르기</b><br><span class="s soft">조합지 ${list.length}장에서 번호를 눌러 고릅니다</span></span>${ARR}</button>`);
 }
 const full6 = g => g.base.length + g.add.length === 6, line = g => [...g.base, ...g.add].sort((a, b) => a - b);
 function slipOpen() {
@@ -219,7 +219,7 @@ function slipOpen() {
 }
 function slipBody() {
   const g = slip[cur], need = 6 - g.base.length - g.add.length, empty = slip.filter(x => !full6(x)).length;
-  return HEAD(`조합지 ${LETTER[cur]} <span class="s soft">${slip.length}장 중 ${cur + 1}번째</span>`) + `<div class="chips" id="slips" role="group" aria-label="조합지 고르기">${slip.map((x, i) => `<button data-act="slipGo" data-k="${i}" aria-pressed="${i === cur}" aria-label="조합지 ${LETTER[i]}${full6(x) ? ', 다 골랐음' : ''}">${LETTER[i]}${full6(x) ? ' ✓' : ''}</button>`).join('')}</div><div class="slip"><span class="six">${line(g).map(n => ball(n)).join('')}${'<span class="ball hole">?</span>'.repeat(need)}</span></div><p class="s soft" role="status" style="margin-top:10px"><b style="color:var(--ink)">${need ? `${need}개 더 고르세요.` : '다 골랐습니다.'}</b> 진한 칸은 겹친 번호라 바꿀 수 없습니다.</p><div class="pad seven">${L.ALL.map(n => `<button data-act="slipNum" data-k="${n}" class="${g.base.includes(n) ? 'fix' : g.add.includes(n) ? 'on' : ''}" ${g.base.includes(n) ? 'disabled' : ''} aria-pressed="${g.base.includes(n) || g.add.includes(n)}">${n}</button>`).join('')}</div><div class="two" style="margin-top:0"><button class="sub" data-act="slipOne" ${need ? '' : 'disabled'}>이 장만 자동</button><button class="sub" data-act="slipAdd" ${slip.length < 20 ? '' : 'disabled'}>같은 묶음 한 장 더</button></div>${empty ? `${need === 0 ? '<button class="go" data-act="slipNext">다음 조합지</button>' : ''}<button class="sub" style="margin-top:8px" data-act="slipRest">빈 ${empty}장 모두 자동으로 채우기</button>` : `<button class="go" data-act="slipDone">${slip.length}조합 완성</button>`}`;
+  return HEAD(`조합지 ${LETTER[cur]} <span class="s soft">${slip.length}장 중 ${cur + 1}번째</span>`) + `<div class="chips" id="slips" role="group" aria-label="조합지 고르기">${slip.map((x, i) => `<button data-act="slipGo" data-k="${i}" aria-pressed="${i === cur}" aria-label="조합지 ${LETTER[i]}${full6(x) ? ', 다 골랐음' : ''}">${LETTER[i]}${full6(x) ? ' ✓' : ''}</button>`).join('')}</div><div class="slip"><span class="six">${line(g).map(n => ball(n)).join('')}${'<span class="ball hole">?</span>'.repeat(need)}</span></div><p class="s soft" role="status" style="margin-top:10px"><b style="color:var(--ink)">${need ? `${need}개 더 고르세요.` : '다 골랐습니다.'}</b> 진한 칸은 중복 당첨 번호라 바꿀 수 없습니다.</p><div class="pad seven">${L.ALL.map(n => `<button data-act="slipNum" data-k="${n}" class="${g.base.includes(n) ? 'fix' : g.add.includes(n) ? 'on' : ''}" ${g.base.includes(n) ? 'disabled' : ''} aria-pressed="${g.base.includes(n) || g.add.includes(n)}">${n}</button>`).join('')}</div><div class="two" style="margin-top:0"><button class="sub" data-act="slipOne" ${need ? '' : 'disabled'}>이 장만 자동</button><button class="sub" data-act="slipAdd" ${slip.length < 20 ? '' : 'disabled'}>같은 조합 한 장 더</button></div>${empty ? `${need === 0 ? '<button class="go" data-act="slipNext">다음 조합지</button>' : ''}<button class="sub" style="margin-top:8px" data-act="slipRest">빈 ${empty}장 모두 자동으로 채우기</button>` : `<button class="go" data-act="slipDone">${slip.length}조합 완성</button>`}`;
 }
 function slipDraw() { reset(); const b = $('slips').querySelector('[aria-pressed=true]'), x = $('slips'); x.scrollLeft = b.offsetLeft - x.offsetLeft - x.clientWidth / 2 + b.offsetWidth / 2; }
 // 고른 번호는 그대로 두고 빈 자리만 채웁니다
@@ -231,7 +231,7 @@ function fill(g) {
 function slipDone() {
   const l = slip.map(line), i = l.findIndex((s, k) => l.findIndex(x => same(x, s)) !== k);
   if (i >= 0) { cur = i; slipDraw(); toast(`${LETTER[l.findIndex(x => same(x, l[i]))]}와 ${LETTER[i]}가 같은 번호입니다. 하나를 바꿔 주세요`); return; }
-  S.out = l; S.from = `겹친 번호에 직접 골라 ${l.length}조합`; slipKey = ''; toHome();
+  S.out = l; S.from = `중복 당첨 조합에 직접 골라 ${l.length}조합`; slipKey = ''; toHome();
 }
 function makeFrom(list, label, games = S.games) {
   const order = list.map(s => [Math.random(), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]), past = new Set(nums.map(s => s.join())), free = new Set(), out = [];
@@ -270,19 +270,19 @@ function overlap() {
   }
   const max = ovTop.reduce((a, x) => Math.max(a, x[1].length), 0), list = ovTop.slice(0, ovN), one = new Set(nums.map(s => s.join())).size === nums.length;
   press($('ovSeg'), 'k', ovK); press($('ovSort'), 'k', S.ovSort);
-  $('ov').innerHTML = `<p class="b">겹친 묶음 ${fmt(ovTop.length)}개, 최고 기록 ${max}번</p>${ovK === 5 && one ? '<p class="s soft">6개가 모두 같았던 회차는 없습니다.</p>' : ''}${list.map(([s, l], i) => `<div class="rec ovr" ${i ? '' : 'style="border:0"'}><button class="ck" role="checkbox" data-act="ovPick" data-i="${i}" aria-checked="${chosen.has(s.join())}" aria-label="${s.join(', ')} 선택"><i></i></button><button class="ovb" data-act="ovShow" data-i="${i}"><span class="ovl">${six(s)}<b>${l.length}번</b>${ARR}</span><span class="s soft" style="display:block;margin-top:6px">${[...l].reverse().map((x, j) => j ? x + '회' : `<b style="color:var(--ink)">${x}회</b>`).join(', ')}</span></button></div>`).join('')}${ovTop.length > ovN ? `<button class="sub" data-act="ovMore">${Math.min(20, ovTop.length - ovN)}묶음 더 보기</button>` : ''}${ovN > 5 ? '<button class="sub" data-act="ovLess" style="margin-top:8px;background:var(--bg);color:var(--soft)">접기</button>' : ''}<div id="ovSel"></div><p class="s soft" style="margin-top:12px">조합마다 한 묶음을 넣고 나머지 번호를 새로 뽑습니다. 겹친 기록은 우연이라 당첨 확률은 다른 번호와 같습니다.</p>`;
+  $('ov').innerHTML = `<p class="b">${ovK}개가 같은 조합 ${fmt(ovTop.length)}개, 최고 ${max}번 나옴</p>${ovK === 5 && one ? '<p class="s soft">6개가 모두 같았던 회차는 없습니다.</p>' : ''}${list.map(([s, l], i) => `<div class="rec ovr" ${i ? '' : 'style="border:0"'}><button class="ck" role="checkbox" data-act="ovPick" data-i="${i}" aria-checked="${chosen.has(s.join())}" aria-label="${s.join(', ')} 선택"><i></i></button><button class="ovb" data-act="ovShow" data-i="${i}"><span class="ovl">${six(s)}<b>${l.length}번</b>${ARR}</span><span class="s soft" style="display:block;margin-top:6px">${[...l].reverse().map((x, j) => j ? x + '회' : `<b style="color:var(--ink)">${x}회</b>`).join(', ')}</span></button></div>`).join('')}${ovTop.length > ovN ? `<button class="sub" data-act="ovMore">${Math.min(20, ovTop.length - ovN)}조합 더 보기</button>` : ''}${ovN > 5 ? '<button class="sub" data-act="ovLess" style="margin-top:8px;background:var(--bg);color:var(--soft)">접기</button>' : ''}<div id="ovSel"></div><p class="s soft" style="margin-top:12px">고른 조합에 나머지 번호를 채워 6개를 만듭니다. 중복 기록은 우연이라 당첨 확률은 다른 번호와 같습니다.</p>`;
   selected();
 }
 // 선택칸으로 고른 묶음. 정렬이나 개수를 바꿔도 남아 있습니다
 const chosen = new Map();
 function selected() {
   const n = chosen.size;
-  $('ovSel').innerHTML = `<button class="go" data-act="ovChosen" ${n ? '' : 'disabled'}>${n ? `선택한 ${n}묶음으로 조합하기` : '선택한 묶음으로 조합하기'}</button>${n ? `<div class="hd" style="margin:14px 0 6px"><span class="s b">선택한 묶음</span><button data-act="ovClear">모두 해제</button></div><div class="sel">${[...chosen.keys()].map(k => `<button data-act="ovDrop" data-k="${k}" aria-label="${k} 선택 해제">${k.replace(/,/g, ', ')}<span aria-hidden="true">×</span></button>`).join('')}</div>` : '<p class="s soft" style="margin-top:8px">번호 왼쪽 칸을 눌러 원하는 묶음을 고르세요.</p>'}`;
+  $('ovSel').innerHTML = `<button class="go" data-act="ovChosen" ${n ? '' : 'disabled'}>${n ? `선택한 ${n}조합으로 번호 만들기` : '선택한 조합으로 번호 만들기'}</button>${n ? `<div class="hd" style="margin:14px 0 6px"><span class="s b">선택한 조합</span><button data-act="ovClear">모두 해제</button></div><div class="sel">${[...chosen.keys()].map(k => `<button data-act="ovDrop" data-k="${k}" aria-label="${k} 선택 해제">${k.replace(/,/g, ', ')}<span aria-hidden="true">×</span></button>`).join('')}</div>` : '<p class="s soft" style="margin-top:8px">번호 왼쪽 칸을 눌러 원하는 조합을 고르세요.</p>'}`;
   document.querySelectorAll('#ov .ck').forEach(b => b.setAttribute('aria-checked', chosen.has(ovTop[+b.dataset.i][0].join())));
 }
 function ovShow(i) {
   const [s, l] = ovTop[i];
-  sheet(HEAD(`${l.length}개 회차에서 겹친 번호`) + six(s) + `<p class="s soft" style="margin:12px 0 4px">겹친 번호만 색으로 보여 줍니다.</p>${[...l].reverse().map(r => `<div class="rec" style="border-top:1px solid var(--line)"><p style="margin-bottom:8px"><b>${r}회</b> <span class="s soft">${day(r - 1)}</span></p>${six(nums[r - 1], 0, s)}</div>`).join('')}<button class="go" data-act="ovMake" data-i="${i}">이 번호로 조합하기</button><button class="sub" data-act="close" style="margin-top:8px">닫기</button>`);
+  sheet(HEAD(`${l.length}번 중복 당첨된 번호`) + six(s) + `<p class="s soft" style="margin:12px 0 4px">중복된 번호만 색으로 보여 줍니다.</p>${[...l].reverse().map(r => `<div class="rec" style="border-top:1px solid var(--line)"><p style="margin-bottom:8px"><b>${r}회</b> <span class="s soft">${day(r - 1)}</span></p>${six(nums[r - 1], 0, s)}</div>`).join('')}<button class="go" data-act="ovMake" data-i="${i}">이 조합으로 번호 만들기</button><button class="sub" data-act="close" style="margin-top:8px">닫기</button>`);
 }
 function pattern() {
   const i = L.PATTERNS.findIndex(p => p.id === pat), p = L.PATTERNS[i], c = p.labels.map(() => 0); win.forEach(s => c[p.f(s)]++);
@@ -337,11 +337,11 @@ const INFO = {
   home: ['첫 화면', [['맨 위 회차', '이번 주에 살 수 있는 회차와 판매 마감까지 남은 시간입니다. 추첨은 매주 토요일 저녁입니다.'], ['당첨번호', '최근 당첨번호와 보너스입니다. 화살표로 앞뒤 회차를 넘기고, 회차 이름을 누르면 원하는 회차를 고를 수 있습니다.'], ['1등 당첨자와 당첨금', '누르면 1등부터 5등까지 인원과 한 사람이 받은 금액이 나옵니다.'], ['오른쪽 위 표시', '최신 자료라고 나오면 당첨번호를 모두 받은 상태입니다. 오프라인이면 인터넷 연결을 확인하세요.']]],
   make: ['번호 뽑기', [['당첨 기회 넓히기', '조합끼리, 그리고 저장한 번호와도 덜 겹치게 뽑습니다. 여러 장을 살 때 하나라도 당첨될 확률이 조금 높아지지만, 평균으로 받는 돈은 늘지 않습니다.'], ['당첨금 덜 나누기', '1등 확률은 같습니다. 당첨됐을 때 같이 나눌 사람이 적을 만한 번호로 뽑습니다. 합계 160 이상만 씁니다.'], ['골고루 섞기', '고른 기간에 많이, 보통, 적게 나온 번호를 고르게 섞습니다.'], ['완전 무작위', '45개 번호에서 고르게 뽑습니다. 상세 설정의 조건은 지킵니다.'], ['상세 설정', '꼭 넣을 번호(고정), 뺄 번호(제외), 한 번에 뽑을 조합 수, 합계나 홀수 개수 같은 조건을 정합니다.']]],
   picks: ['뽑은 번호', [['하나라도 당첨될 확률', '화면의 조합을 모두 샀을 때 5등 이상이 하나라도 나올 확률입니다. 대부분은 5등입니다.'], ['저장한 조합까지 모두 사면', '이번 회차에 저장해 둔 번호까지 전부 샀을 때의 확률입니다. 누르면 그 번호를 모두 볼 수 있습니다.'], ['책갈피 아이콘', '누르면 그 조합만 저장합니다. 파란색이면 저장된 것이고, 다시 누르면 취소됩니다.'], ['모두 저장', '화면의 조합을 전부 저장합니다. 저장한 번호는 아래 내 번호 메뉴에 있습니다.'], ['복사하기', '번호를 복사합니다. 메모나 메신저에 붙여 넣을 수 있습니다.']]],
-  period: ['분석', [['세 가지 보기', '출현 횟수는 번호마다 몇 번 나왔는지, 패턴은 홀짝이나 합계의 모양, 겹친 번호는 여러 회차에 똑같이 나온 묶음을 보여 줍니다.'], ['기간 고르기', '최근 1달부터 전체까지 고를 수 있습니다. 고른 기간의 당첨번호만으로 번호별 출현 횟수, 당첨 패턴, 함께 나온 번호를 다시 셉니다.'], ['기간과 상관없는 칸', '회차끼리 겹친 번호는 항상 1회부터 비교하고, 기간별 비교는 모든 기간을 함께 보여 줍니다.']]],
+  period: ['분석', [['세 가지 보기', '출현 횟수는 번호마다 몇 번 나왔는지, 패턴은 홀짝이나 합계의 모양, 중복 당첨 조합은 여러 회차에 똑같이 나온 번호를 보여 줍니다.'], ['기간 고르기', '최근 1달부터 전체까지 고를 수 있습니다. 고른 기간의 당첨번호만으로 번호별 출현 횟수, 당첨 패턴, 함께 나온 번호를 다시 셉니다.'], ['기간과 상관없는 칸', '중복 당첨 조합은 항상 1회부터 비교하고, 기간별 비교는 모든 기간을 함께 보여 줍니다.']]],
   heat: ['번호별 출현 횟수', [['보는 방법', '1번부터 45번까지 고른 기간에 몇 번 나왔는지 보여 줍니다. 색이 진할수록 많이 나온 번호입니다.'], ['참고', '많이 나온 번호가 다음에 더 잘 나오는 것은 아닙니다. 보너스 번호는 세지 않습니다.']]],
   pattern: ['당첨 패턴', [['보는 방법', '위의 단추로 홀수 개수, 합계 같은 종류를 고릅니다. 파란 막대는 고른 기간에 실제로 나온 비율입니다.'], ['주황색 선', '814만 가지 조합 전체에서 원래 차지하는 비율입니다. 막대가 선에 가까우면 평소와 같다는 뜻입니다.']]],
   pairs: ['함께 나온 번호', [['보는 방법', '고른 기간에 같은 회차에서 가장 자주 함께 나온 번호 두 개를 5쌍까지 보여 줍니다.'], ['막대', '1위와 비교한 길이입니다. 아래에는 우연일 때의 평균을 적었습니다.']]],
-  overlap: ['회차끼리 겹친 번호', [['무엇인가요', '서로 다른 회차에 똑같이 나온 번호 묶음입니다. 예를 들어 1, 2, 3, 4, 5, 6과 1, 2, 6, 7, 8, 9는 1, 2, 6 세 개가 겹칩니다.'], ['5개, 4개, 3개', '몇 개짜리 묶음을 볼지 고릅니다. 두 번 이상 나온 묶음을 모두 보여 줍니다.'], ['정렬', '최근 회차순은 가장 최근 회차에 겹친 묶음부터, 많이 나온 순은 여러 회차에 나온 묶음부터 보여 줍니다. 번호순은 작은 번호부터입니다. 굵은 회차가 그 묶음이 가장 최근에 나온 회차입니다.'], ['선택한 묶음으로 조합하기', '번호 왼쪽 칸을 눌러 고른 묶음을 씁니다. 20묶음까지 고를 수 있고, 정렬이나 개수를 바꿔도 선택은 남아 있습니다.'], ['자동으로 채우기', '고른 묶음에 나머지 번호를 새로 뽑아 넣습니다. 묶음이 상세 설정의 조합 수보다 적으면 같은 묶음을 여러 번 씁니다. 상세 설정의 고정 번호는 쓰지 않습니다.'], ['직접 고르기', '묶음마다 조합지가 한 장씩 나옵니다. 나머지 번호를 눌러 고르고, 어려우면 그 장만 자동으로 채울 수 있습니다. 같은 묶음으로 한 장 더 만들 수도 있습니다.'], ['줄 누르기', '겹친 회차의 당첨번호를 나란히 보여 줍니다. 그 묶음 하나로만 조합할 수도 있습니다.'], ['참고', '1등 확률은 다른 번호와 같습니다. 같은 번호를 여러 장에 넣으면 서로 겹쳐서 하나라도 당첨될 확률은 오히려 낮아집니다.']]],
+  overlap: ['중복 당첨 조합', [['무엇인가요', '서로 다른 회차에 똑같이 나온 번호 조합입니다. 예를 들어 1, 2, 3, 4, 5, 6과 1, 2, 6, 7, 8, 9는 1, 2, 6 세 개가 중복입니다.'], ['5개, 4개, 3개', '몇 개가 같은 조합을 볼지 고릅니다. 두 번 이상 나온 조합을 모두 보여 줍니다.'], ['정렬', '최근 회차순은 가장 최근 회차에 나온 조합부터, 많이 나온 순은 여러 회차에 나온 조합부터 보여 줍니다. 번호순은 작은 번호부터입니다. 굵은 회차가 그 조합이 가장 최근에 나온 회차입니다.'], ['선택한 조합으로 번호 만들기', '번호 왼쪽 칸을 눌러 고른 조합을 씁니다. 20조합까지 고를 수 있고, 정렬이나 개수를 바꿔도 선택은 남아 있습니다.'], ['자동으로 채우기', '고른 조합에 나머지 번호를 새로 뽑아 넣습니다. 고른 조합이 상세 설정의 조합 수보다 적으면 같은 조합을 여러 번 씁니다. 상세 설정의 고정 번호는 쓰지 않습니다.'], ['직접 고르기', '고른 조합마다 조합지가 한 장씩 나옵니다. 나머지 번호를 눌러 고르고, 어려우면 그 장만 자동으로 채울 수 있습니다. 같은 조합으로 한 장 더 만들 수도 있습니다.'], ['줄 누르기', '중복된 회차의 당첨번호를 나란히 보여 줍니다. 그 조합 하나로만 번호를 만들 수도 있습니다.'], ['참고', '1등 확률은 다른 번호와 같습니다. 같은 번호를 여러 장에 넣으면 서로 겹쳐서 하나라도 당첨될 확률은 오히려 낮아집니다.']]],
   table: ['기간별 비교', [['보는 방법', '번호마다 최근 1달부터 전체까지 몇 번 나왔는지 나란히 보여 줍니다.'], ['순서 바꾸기', '맨 위의 기간 이름을 누르면 그 기간에 많이 나온 순서로 바뀝니다. 번호를 누르면 번호 순서로 돌아갑니다.']]],
   test: ['많이 나온 번호가 또 나올까?', [['무엇인가요', '많이 나온 번호를 고르면 정말 유리한지 지난 회차로 시험한 결과입니다.'], ['보는 방법', '세 묶음이 다음 당첨번호를 평균 몇 개씩 맞혔는지 보여 줍니다. 모두 2개에 가까우면 어느 쪽을 골라도 차이가 없다는 뜻입니다.']]],
   rec: ['당첨 기록', [['회차 검색', '회차 숫자를 넣으면 그 회차만 보여 줍니다.'], ['1등 인원과 당첨금', '누르면 등수별 인원과 당첨금이 나옵니다.'], ['자세히', '그 회차 번호의 홀짝, 합계, 이웃한 번호 같은 패턴을 풀어서 보여 줍니다.']]],
@@ -564,7 +564,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['겹친 번호로 조합할 때 나머지 번호를 자동으로 채우거나 조합지에서 직접 고를 수 있습니다', '조합하기는 선택한 묶음만 쓰도록 바꿨습니다'];
+const NEWS = ['겹친 번호의 이름을 중복 당첨 조합으로 바꿨습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
@@ -587,12 +587,12 @@ const ACT = {
   ov: b => { ovK = +b.dataset.k; ovN = 5; overlap(); }, ovSort: b => { S.ovSort = b.dataset.k; ovN = 5; save(); overlap(); },
   ovMore: () => { const n = ovN; ovN += 20; overlap(); $('ov').querySelector(`[data-act=ovShow][data-i="${n}"]`).focus({preventScroll: true}); }, ovLess: () => { ovN = 5; overlap(); scrollTo(0, 0); },
   ovShow: b => ovShow(+b.dataset.i),
-  ovPick: b => { const s = ovTop[+b.dataset.i][0], k = s.join(); if (chosen.has(k)) chosen.delete(k); else if (chosen.size < 20) chosen.set(k, s); else toast('20묶음까지 고를 수 있습니다'); selected(); },
+  ovPick: b => { const s = ovTop[+b.dataset.i][0], k = s.join(); if (chosen.has(k)) chosen.delete(k); else if (chosen.size < 20) chosen.set(k, s); else toast('20조합까지 고를 수 있습니다'); selected(); },
   ovDrop: b => { chosen.delete(b.dataset.k); selected(); }, ovClear: () => { chosen.clear(); selected(); },
   ovChosen: () => ask([...chosen.values()]),
   sub: b => { pane[b.dataset.v] = b.dataset.k; panes(); },
   ovMake: b => ask([ovTop[+b.dataset.i][0]]), slipOpen, slipDone,
-  slipAuto: () => makeFrom(base, base.length > 1 ? `선택한 ${base.length}묶음으로 조합` : `겹친 번호 ${base[0].join(', ')} 넣어 조합`, Math.max(S.games, base.length)),
+  slipAuto: () => makeFrom(base, base.length > 1 ? `선택한 중복 당첨 조합 ${base.length}개로 만듦` : `중복 당첨 번호 ${base[0].join(', ')} 넣어 조합`, Math.max(S.games, base.length)),
   slipGo: b => { cur = +b.dataset.k; slipDraw(); }, slipOne: () => { fill(slip[cur]); slipDraw(); }, slipRest: () => { slip.forEach(fill); slipDraw(); },
   slipNum: b => { const n = +b.dataset.k, g = slip[cur]; if (g.add.includes(n)) g.add = g.add.filter(x => x !== n); else if (!full6(g)) g.add.push(n); else if (g.add.length === 1) g.add = [n]; else toast('다 골랐습니다. 바꾸려면 파란 번호를 먼저 누르세요'); slipDraw(); },
   slipNext: () => { for (let i = 1; i <= slip.length; i++) { const k = (cur + i) % slip.length; if (!full6(slip[k])) { cur = k; break; } } slipDraw(); $('sheetBody').scrollTop = 0; },
