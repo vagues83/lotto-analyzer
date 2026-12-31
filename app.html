@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;padding:0}butto
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-radius:12px;padding:4px}.seg button{border-radius:9px;font-weight:600;font-size:14px;color:var(--soft);min-height:40px}
 .seg [aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #0000001f}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ways button{text-align:left;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);line-height:1.35}.ways b{display:block;font-size:15px}
-.ways button:first-child,.ways button:nth-child(2){grid-column:1/-1}.odds{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:2px 0 6px;border-radius:12px;background:var(--tint);line-height:1.4}.odds>b{font-size:22px;color:var(--blue);white-space:nowrap}
+.ways button:first-child,.ways button:nth-child(2){grid-column:1/-1}.odds{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:2px 0 6px;border-radius:12px;background:var(--tint);line-height:1.4}button.odds{width:100%;text-align:left}.odds>b{font-size:22px;color:var(--blue);white-space:nowrap}
 .ways [aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--blue)}.ways [aria-pressed=true] b{color:var(--blue)}
 .go{width:100%;min-height:56px;border-radius:14px;background:var(--blue);color:#fff;font-size:18px;font-weight:700;margin-top:14px}.go:active{background:var(--deep)}.go:disabled{background:#c9ceda}
 .sub{width:100%;min-height:48px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:700}
@@ -1660,9 +1660,19 @@ const anyWin = () => { const k = S.out.join('/'); if (k !== oddsKey) { oddsKey =
 const kept = () => { const r = nextRound(); return S.saved.filter(x => x.r === r).map(x => x.s); };
 let allKey = '', allVal = 0;
 const allWin = list => { const k = list.join('/'); if (k !== allKey) { allKey = k; allVal = L.chance(list); } return allVal; };
+// 지금 뽑은 번호와 이번 회차에 저장한 다른 번호를 합친 목록
+const together = () => [...S.out, ...kept()].filter((s, i, a) => a.findIndex(x => same(x, s)) === i);
+function bundle() {
+  const all = together(), n = S.out.length;
+  const part = (t, l, k) => l.length ? `<p class="b" style="margin-top:16px">${t} ${l.length}조합</p>${l.map((s, i) => `<div class="game"><span class="b" style="width:22px">${k + i + 1}</span>${six(s)}</div>`).join('')}` : '';
+  sheet(HEAD(`${nextRound()}회 번호 ${all.length}조합`) + `<div class="odds"><span>하나라도 당첨될 확률<br><span class="s soft">${all.length}조합을 모두 샀을 때, ${fmt(all.length * 1000)}원</span></span><b>${(allWin(all) * 100).toFixed(1)}%</b></div><p class="s soft">번호를 새로 섞는 것이 아니라 아래 번호를 모두 사는 것입니다. 대부분 5등(5,000원)이며, 많이 사면 확률은 오르지만 드는 돈도 많습니다.</p>${part('지금 뽑은 번호', all.slice(0, n), 0)}${part('저장한 번호', all.slice(n), n)}<button class="go" data-act="copyAll">${all.length}조합 모두 복사하기</button>${S.out.every(s => kept().some(x => same(x, s))) ? '' : '<button class="sub" data-act="keepTogether" style="margin-top:8px">지금 뽑은 번호도 저장</button>'}`);
+}
+async function copy(list) { const t = list.map(s => s.join(', ')).join('\n'); let ok = true;
+  try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;user-select:text;-webkit-user-select:text'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
+  toast(ok ? `${list.length}조합을 복사했습니다` : '복사하지 못했습니다'); }
 function picks(pop) {
   const r = nextRound();
-  $('picks').innerHTML = `<div class="hd"><h2>뽑은 번호</h2><span class="s soft">${S.out.length}조합</span></div>${S.out.length ? `<div class="odds"><span>하나라도 당첨될 확률<br><span class="s soft">5등 이상, 대부분 5등(5,000원)입니다</span></span><b>${(anyWin() * 100).toFixed(1)}%</b></div>${(() => { const old = kept().filter(s => !S.out.some(o => same(o, s))); return old.length ? `<div class="odds"><span>저장한 ${old.length}조합과 합치면<br><span class="s soft">모두 ${old.length + S.out.length}조합을 샀을 때</span></span><b>${(allWin([...old, ...S.out]) * 100).toFixed(1)}%</b></div>` : ''; })()}` : ''}<div class="${pop ? 'pop' : ''}">${S.out.map((s, i) => { const k = S.saved.some(x => x.r === r && same(x.s, s)); return `<div class="game"><span class="b">${'ABCDEFGHIJKLMNOPQRST'[i]}</span>${six(s, i * (S.out.length > 10 ? 1 : 6))}<button class="ic" data-act="keep" data-i="${i}" aria-pressed="${k}" aria-label="${'ABCDEFGHIJKLMNOPQRST'[i]} 조합 저장">${SAVE}</button></div>`; }).join('')}</div>${S.out.length < S.games ? '<p class="s" style="color:var(--red)">조건에 맞는 조합이 부족합니다. 상세 설정에서 고정·제외 번호나 조건을 줄여 보세요.</p>' : ''}<div class="two"><button class="sub" data-act="copy">복사하기</button><button class="sub" data-act="keepAll">${S.out.length && S.out.every(s => S.saved.some(x => x.r === r && same(x.s, s))) ? '저장됨' : '모두 저장'}</button></div>${kept().length ? `<button class="mine" data-tab="my"><span>${r}회 저장한 번호 ${kept().length}조합</span><span>보기</span></button>` : ''}`;
+  $('picks').innerHTML = `<div class="hd"><h2>뽑은 번호</h2><span class="s soft">${S.out.length}조합</span></div>${S.out.length ? `<div class="odds"><span>하나라도 당첨될 확률<br><span class="s soft">5등 이상, 대부분 5등(5,000원)입니다</span></span><b>${(anyWin() * 100).toFixed(1)}%</b></div>${(() => { const all = together(), old = all.length - S.out.length; return old > 0 ? `<button class="odds" data-act="together"><span>저장한 ${old}조합까지 모두 사면<br><span class="s" style="color:var(--blue);font-weight:700">${all.length}조합 모두 보기</span></span><b>${(allWin(all) * 100).toFixed(1)}%</b></button>` : ''; })()}` : ''}<div class="${pop ? 'pop' : ''}">${S.out.map((s, i) => { const k = S.saved.some(x => x.r === r && same(x.s, s)); return `<div class="game"><span class="b">${'ABCDEFGHIJKLMNOPQRST'[i]}</span>${six(s, i * (S.out.length > 10 ? 1 : 6))}<button class="ic" data-act="keep" data-i="${i}" aria-pressed="${k}" aria-label="${'ABCDEFGHIJKLMNOPQRST'[i]} 조합 저장">${SAVE}</button></div>`; }).join('')}</div>${S.out.length < S.games ? '<p class="s" style="color:var(--red)">조건에 맞는 조합이 부족합니다. 상세 설정에서 고정·제외 번호나 조건을 줄여 보세요.</p>' : ''}<div class="two"><button class="sub" data-act="copy">복사하기</button><button class="sub" data-act="keepAll">${S.out.length && S.out.every(s => S.saved.some(x => x.r === r && same(x.s, s))) ? '저장됨' : '모두 저장'}</button></div>${kept().length ? `<button class="mine" data-tab="my"><span>${r}회 저장한 번호 ${kept().length}조합</span><span>보기</span></button>` : ''}`;
 }
 function make(pop) {
   S.out = L.generate({mode: S.mode, g: G.g, fixed: S.fixed, banned: S.banned, rules: S.rules, games: S.games, past: new Set(nums.map(r => r.join())), others: S.mode === 'wide' || S.mode === 'solo' ? kept() : []});
@@ -1927,7 +1937,7 @@ async function news() {
     put('');
   } catch { if (NATIVE) put(''); }
 }
-const NEWS = ['저장한 번호를 바로 볼 수 있습니다. 저장하면 보기 버튼이 나오고, 화면 아래 내 번호 메뉴에 모두 모여 있습니다'];
+const NEWS = ['저장한 번호를 바로 볼 수 있습니다. 저장하면 보기 버튼이 나오고, 화면 아래 내 번호 메뉴에 모두 모여 있습니다', '저장한 번호까지 합친 조합을 한 번에 보고 복사할 수 있습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
@@ -1959,9 +1969,7 @@ const ACT = {
   undo: () => { undo?.(); undo = null; $('toast').hidden = true; save(); picks(); my(); home(); },
   hist: b => { const s = S.saved[+b.dataset.i].s, c = [0, 0, 0, 0, 0, 0]; D.forEach(r => c[L.rank(s, r.slice(0, 6), r[6])]++);
     sheet(HEAD('역대 성적') + six(s) + `<p class="soft" style="margin:14px 0 6px">이 번호를 1회부터 ${D.length}회까지 매번 샀다면</p><table><tbody>${[1, 2, 3, 4, 5].map(k => `<tr><td>${k}등</td><td><b>${c[k]}번</b></td></tr>`).join('')}</tbody></table><button class="go" data-act="close">확인</button>`); },
-  copy: async () => { const t = S.out.map(s => s.join(', ')).join('\n'); let ok = true;
-    try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;user-select:text;-webkit-user-select:text'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
-    toast(ok ? '번호를 복사했습니다' : '복사하지 못했습니다'); }
+  copy: () => copy(S.out), copyAll: () => copy(together()), together: bundle, keepTogether: () => { close(); keep(S.out); }
 };
 document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'), b = e.target.closest('[data-act]'); if (t) { const k = t.dataset.tab; if (k !== tab) trail = [...trail.filter(x => x !== k && x !== tab), tab]; backAt = 0; show(k); } else if (b) ACT[b.dataset.act](b); else if (e.target === $('sheet')) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
