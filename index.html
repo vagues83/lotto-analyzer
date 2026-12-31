@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="app-version" content="30">
+<meta name="app-version" content="31">
 <title>로또 분석기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -565,21 +565,38 @@ async function scan() {
   look();
 }
 // 새 버전 안내. 앱 껍데기가 새 화면을 다 받았으면 /saved가 그 버전을 알려 줍니다.
-async function news() {
+// version.json은 배포 뒤 몇 분 늦게 바뀔 수 있어, 안내는 실제로 받아 둔 버전(/saved)을 보고 띄웁니다.
+let newsBusy = false, newsAt = 0, newsReady = false;
+async function news(back) {
+  if (newsBusy || newsReady) return; newsBusy = true; newsAt = Date.now();
+  try { await newsRun(back); } finally { newsBusy = false; }
+}
+async function newsRun(back) {
   const box = $('notice'), put = h => { box.innerHTML = h; };
   // 설치 파일 확인을 한 번 더: 새 설치 파일만 /saved에 숫자로 답합니다
   if (!NATIVE) { try { if (/^\d+$/.test(await (await fetch('/saved', {cache: 'no-store'})).text())) { NATIVE = 7; $('ver').textContent = '앱 버전 ' + VER; } } catch {} }
   if (!NATIVE) put(`<a href="${APK}"><span>QR 기능은 설치가 한 번 필요합니다<br><span class="s">압축 파일을 받아 풀고, 안의 lotto-qr.apk를 누르세요</span></span>${ARR}</a>`);
-  try {
-    const r = await fetch('https://raw.githubusercontent.com/vagues83/lotto-analyzer/HEAD/version.json', {cache: 'no-store'}); if (!r.ok) return; const v = await r.json();
-    if (NATIVE && v.apk > NATIVE && v.need > NATIVE) { put(`<a href="${APK}"><span>새 앱이 나왔습니다<br>한 번 새로 설치해 주세요</span>${ARR}</a>`); return; }
-    if (!NATIVE || !(v.version > VER)) return;
-    put('<p class="wait">새 버전을 받는 중입니다</p>');
-    for (let k = 0; k < 40; k++) { const n = +(await (await fetch('/saved', {cache: 'no-store'})).text()); if (n > VER) { put(`<button data-act="apply"><span>업데이트되었습니다<br>다시 실행해 주세요</span>${ARR}</button>`); return; } await new Promise(f => setTimeout(f, 1500)); }
-    put('');
-  } catch { if (NATIVE) put(''); }
+  let v = null, wait = false;
+  const got = async () => { try { return +(await (await fetch('/saved', {cache: 'no-store'})).text()) > VER; } catch { return false; } };
+  const latest = (async () => { try { const r = await fetch('https://raw.githubusercontent.com/vagues83/lotto-analyzer/HEAD/version.json', {cache: 'no-store'}); if (r.ok) v = await r.json(); } catch {} })();
+  if (back || !NATIVE) await latest;
+  if (!NATIVE) return;
+  const old = () => v && v.apk > NATIVE && v.need > NATIVE;
+  for (let k = 0; k < (back ? 1 : 40); k++) {
+    if (old()) { put(`<a href="${APK}"><span>새 앱이 나왔습니다<br>한 번 새로 설치해 주세요</span>${ARR}</a>`); return; }
+    if (await got()) {
+      newsReady = true; put(`<button data-act="apply"><span>업데이트되었습니다<br>여기를 눌러 적용하세요</span>${ARR}</button>`);
+      if (tab !== 'home' || scrollY > 60) toast('새 버전을 받았습니다. 번호 뽑기 맨 위에서 적용하세요');
+      return;
+    }
+    if (!wait && !back && v && v.version > VER) { wait = true; put('<p class="wait">새 버전을 받는 중입니다</p>'); }
+    if (!back) await new Promise(f => setTimeout(f, 1500));
+  }
+  // 앱을 켜 둔 채 돌아왔을 때는 다시 불러와야 받기 시작합니다. 같은 버전은 한 번만 권합니다
+  if (back && v && v.version > VER && +sessionStorage.getItem('asked') !== v.version) put(`<button data-act="fetchNew" data-k="${v.version}"><span>새 버전이 있습니다<br>여기를 눌러 받으세요</span>${ARR}</button>`);
+  else if (wait) put('');
 }
-const NEWS = ['중복 당첨 조합을 누르면 그 안의 4개나 3개가 또 나온 회차를 볼 수 있습니다'];
+const NEWS = ['새 버전을 받으면 안내가 빠지지 않고 나오도록 고쳤습니다'];
 // 휴대폰의 뒤로 가기 버튼. 처리했으면 true
 // 뒤로가기: 열린 창 닫기 → 이전 화면 → 두 번 눌러 닫기
 let trail = [], backAt = 0;
@@ -594,7 +611,7 @@ const ACT = {
   mode: b => { S.mode = b.dataset.k; press($('ways'), 'k', S.mode); period(); make(true); },
   settings, close, help, scan, rounds, info: b => info(b.dataset.k),
   turn: b => { const k = b.dataset.k; seen = Math.min(Math.max((seen || D.length) + +k, 1), D.length); if (seen === D.length) seen = 0; home(); const n = $('last').querySelector(`[data-act=turn][data-k="${k}"]`); (n.disabled ? $('last').querySelector('[data-act=rounds]') : n).focus({preventScroll: true}); },
-  pickRound: b => { seen = +b.dataset.k === D.length ? 0 : +b.dataset.k; home(); close(); $('last').querySelector('[data-act=rounds]').focus({preventScroll: true}); }, prizes: b => prizes(+b.dataset.i), apply: () => location.reload(), detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
+  pickRound: b => { seen = +b.dataset.k === D.length ? 0 : +b.dataset.k; home(); close(); $('last').querySelector('[data-act=rounds]').focus({preventScroll: true}); }, prizes: b => prizes(+b.dataset.i), apply: () => location.reload(), fetchNew: b => { sessionStorage.setItem('asked', b.dataset.k); location.reload(); }, detail: b => detail(+b.dataset.i), pat: b => { pat = b.dataset.k; const x = $('pchips').scrollLeft; pattern(); $('pchips').scrollLeft = x; $('pchips').querySelector('[aria-pressed=true]').focus({preventScroll: true}); },
   lock: b => { const n = +b.dataset.k; if (S.fixed.includes(n)) { S.fixed = S.fixed.filter(x => x !== n); S.banned.push(n); } else if (S.banned.includes(n)) S.banned = S.banned.filter(x => x !== n); else if (S.fixed.length < 5) S.fixed.push(n); else { S.banned.push(n); toast('고정은 5개까지라 제외로 넣었습니다'); } S.fixed.sort((a, c) => a - c); S.banned.sort((a, c) => a - c); reset(); },
   unlock: () => { S.fixed = []; S.banned = []; reset(); }, games: b => { S.games = +b.dataset.k; reset(); },
   rule: b => { const k = b.dataset.k; S.rules = S.rules.includes(k) ? S.rules.filter(x => x !== k) : [...S.rules, k]; b.setAttribute('aria-checked', S.rules.includes(k)); },
@@ -650,7 +667,7 @@ async function sync() {
   } catch { msg.textContent = `오프라인 · ${D.length}회까지`; synced = 0; }
   checked = true; recs();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { home(); if (Date.now() - synced > 6e5) sync(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { home(); if (Date.now() - synced > 6e5) sync(); if (Date.now() - newsAt > 6e4) news(true); } });
 setInterval(() => { if (!document.hidden && tab === 'home') home(); }, 30000);
 // 추첨은 끝났는데 당첨번호가 없는 내 번호가 있으면 2분마다 다시 확인합니다
 setInterval(() => { if (!document.hidden && Date.now() - synced > 1e5 && S.saved.some(x => x.r > D.length && x.r < nextRound())) sync(); }, 120000);
